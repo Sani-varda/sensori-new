@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Unused raw video-split & intermediate SVG sequences
+public/assets/frames/
+public/assets/rotate360/
+Chocolate_donut_rotating_360_deg_643d39fa_1080p_gwr_video_mvp-ezgif-split/
+Chocolate_product_advertisement__b067821d_1080p_gwr_video_mvp-ezgif-split/
+Chocolate_product_advertisement_…_b067821d_1080p_000/
+New/
