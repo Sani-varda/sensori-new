@@ -201,8 +201,8 @@ body {
 .hero-stage {
   position: relative;
   z-index: 2;
-  height: 100vh;
-  min-height: 680px;
+  height: min(100vh, 920px);
+  min-height: 640px;
   background: radial-gradient(circle at 55% 42%, #c4111e 0%, #8f0812 46%, #450208 100%);
 }
 
@@ -1215,7 +1215,7 @@ body {
 /* Compact Framed 120-Frame Scrollytelling Experience */
 .scrolly-runway {
   position: relative;
-  height: 240vh;
+  height: min(220vh, 1750px);
   background: #ffffff;
   border-top: 1px solid var(--border-subtle);
 }
@@ -1224,7 +1224,7 @@ body {
   position: sticky;
   top: 0;
   width: 100%;
-  height: 100vh;
+  height: min(100vh, 740px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1356,7 +1356,7 @@ body {
 }
 
 .editorial-section {
-  padding: clamp(5rem, 9vw, 8.5rem) 0;
+  padding: clamp(4rem, 7vw, 6.5rem) 0;
 }
 
 .story-title {
@@ -1770,6 +1770,25 @@ body {
 
   .ritual-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Portrait "Desktop View" on Mobile Devices (e.g. 980x1900) */
+@media (min-width: 861px) and (max-aspect-ratio: 4 / 5) {
+  .hero-stage {
+    height: 820px;
+  }
+
+  .scrolly-runway {
+    height: 1450px;
+  }
+
+  .scrolly-sticky {
+    height: 660px;
+  }
+
+  .editorial-section {
+    padding: 4rem 0;
   }
 }
 
