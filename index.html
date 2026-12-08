@@ -266,40 +266,25 @@
 
         <div class="flavour-grid" id="flavour-grid">
           <article class="flavour-card">
+            <img src="/assets/new-assortment.png" alt="The Berré Doughnut Collection assortment" class="flavour-img" />
             <span class="flavour-num">01</span>
+            <h3>The Berré Doughnut Collection</h3>
+            <p>Our signature gluten-free chocolate-and-berry creations. A beautiful interplay of chocolate, berries, textures and flavours.</p>
+            <button type="button" class="flavour-select" data-select-finish="The Original Berré">Select for Pre-Order →</button>
+          </article>
+          <article class="flavour-card">
+            <img src="/assets/new-hero-studio.png" alt="The Original Berré milk chocolate, white chocolate and berry donut" class="flavour-img" />
+            <span class="flavour-num">02</span>
             <h3>The Original Berré</h3>
             <p>Our signature indulgence. A delicious combination of milk chocolate, white chocolate and berry goodness.</p>
             <button type="button" class="flavour-select" data-select-finish="The Original Berré">Select for Pre-Order →</button>
           </article>
           <article class="flavour-card">
-            <span class="flavour-num">02</span>
+            <img src="/assets/dark-chocolate-edition.jpg" alt="Midnight Noir dark chocolate berry donut" class="flavour-img" />
+            <span class="flavour-num">03</span>
             <h3>Midnight Noir</h3>
             <p>For dark chocolate lovers. Deep, rich chocolate with the beautiful tartness of berries.</p>
             <button type="button" class="flavour-select" data-select-finish="Midnight Noir">Select for Pre-Order →</button>
-          </article>
-          <article class="flavour-card">
-            <span class="flavour-num">03</span>
-            <h3>Blanc de Berry</h3>
-            <p>A white chocolate affair with strawberries, blueberries and delicate berry notes.</p>
-            <button type="button" class="flavour-select" data-select-finish="Blanc de Berry">Select for Pre-Order →</button>
-          </article>
-          <article class="flavour-card">
-            <span class="flavour-num">04</span>
-            <h3>Ruby Indulgence</h3>
-            <p>A vibrant berry-inspired creation with ruby-style chocolate, rich and dense.</p>
-            <button type="button" class="flavour-select" data-select-finish="Ruby Indulgence">Select for Pre-Order →</button>
-          </article>
-          <article class="flavour-card">
-            <span class="flavour-num">05</span>
-            <h3>Nutty Affair</h3>
-            <p>Chocolate, hazelnut praline and irresistible nutty crunch.</p>
-            <button type="button" class="flavour-select" data-select-finish="Nutty Affair">Select for Pre-Order →</button>
-          </article>
-          <article class="flavour-card">
-            <span class="flavour-num">06</span>
-            <h3>Triple Temptation</h3>
-            <p>Three chocolates. Mixed berries. One unforgettable indulgence.</p>
-            <button type="button" class="flavour-select" data-select-finish="Triple Temptation">Select for Pre-Order →</button>
           </article>
         </div>
       </div>
@@ -308,16 +293,20 @@
     <!-- Shopping Section -->
     <section class="shop-section" id="shop" aria-labelledby="shop-heading">
       <div class="container shop-grid">
-        <!-- Left: Studio Product Gallery (One by One) -->
+        <!-- Left: Studio Product Gallery (One by One with On-Photo Side Buttons) -->
         <div class="shop-gallery">
           <div class="gallery-stage">
             <img id="gallery-main" src="/assets/new-hero-studio.png"
               alt="BERRÉ NOIR no-maida chocolate and fresh berry glazed donut" />
+            <button type="button" class="gallery-side-btn is-prev" id="gallery-prev" aria-label="Previous image">
+              ‹
+            </button>
+            <button type="button" class="gallery-side-btn is-next" id="gallery-next" aria-label="Next image">
+              ›
+            </button>
           </div>
-          <div class="gallery-controls" aria-label="Product image controls">
-            <button type="button" class="gallery-nav-btn" id="gallery-prev" aria-label="Previous image">← Prev</button>
-            <span class="gallery-counter" id="gallery-counter">01 / 08 · Studio Signature</span>
-            <button type="button" class="gallery-nav-btn" id="gallery-next" aria-label="Next image">Next →</button>
+          <div class="gallery-controls" aria-label="Product image indicator">
+            <span class="gallery-counter" id="gallery-counter">01 / 23 · Studio Signature</span>
           </div>
         </div>
 
@@ -339,25 +328,31 @@
           <div class="option-group" id="box-options">
             <span class="option-label">Big Donuts</span>
             <div class="option-pills box-row">
-              <button type="button" class="pill-btn" data-box="Big Donuts · Box of 2" data-price="400">
+              <button type="button" class="pill-btn" data-box="Big Donuts · Box of 2" data-price="400"
+                data-preview="/assets/new-chocolate-closeup.png">
                 Box of 2 · ₹400
               </button>
-              <button type="button" class="pill-btn is-selected" data-box="Big Donuts · Box of 4" data-price="750">
+              <button type="button" class="pill-btn is-selected" data-box="Big Donuts · Box of 4" data-price="750"
+                data-preview="/assets/new-assortment.png">
                 Box of 4 · ₹750
               </button>
-              <button type="button" class="pill-btn" data-box="Big Donuts · Box of 6" data-price="1200">
+              <button type="button" class="pill-btn" data-box="Big Donuts · Box of 6" data-price="1200"
+                data-preview="/assets/donut-six-pack.jpg">
                 Box of 6 · ₹1,200
               </button>
             </div>
             <span class="option-label box-sublabel">Bite Size Donuts</span>
             <div class="option-pills">
-              <button type="button" class="pill-btn" data-box="Bite Size Donuts · Box of 6" data-price="650">
+              <button type="button" class="pill-btn" data-box="Bite Size Donuts · Box of 6" data-price="650"
+                data-preview="/assets/bite-pack-6.jpg">
                 Box of 6 · ₹650
               </button>
-              <button type="button" class="pill-btn" data-box="Bite Size Donuts · Box of 12" data-price="1200">
+              <button type="button" class="pill-btn" data-box="Bite Size Donuts · Box of 12" data-price="1200"
+                data-preview="/assets/bite-pack-12.jpg">
                 Box of 12 · ₹1,200
               </button>
-              <button type="button" class="pill-btn" data-box="Bite Size Donuts · Box of 18" data-price="1800">
+              <button type="button" class="pill-btn" data-box="Bite Size Donuts · Box of 18" data-price="1800"
+                data-preview="/assets/bite-pack-18.jpg">
                 Box of 18 · ₹1,800
               </button>
             </div>
@@ -370,9 +365,9 @@
                 data-preview="/assets/new-hero-studio.png">
                 The Original Berré
               </button>
-              <button type="button" class="pill-btn" data-finish="The Dark Chocolate Edition"
+              <button type="button" class="pill-btn" data-finish="Midnight Noir"
                 data-preview="/assets/dark-chocolate-edition.jpg">
-                The Dark Chocolate Edition
+                Midnight Noir
               </button>
             </div>
           </div>
@@ -676,13 +671,24 @@
       <p class="bag-empty">Your pre-order bag is currently empty.</p>
     </div>
     <div class="bag-delivery">
-      <label class="bag-field-label" for="customer-name">Full Name</label>
-      <input type="text" id="customer-name" class="bag-input" placeholder="Your name" />
-      <label class="bag-field-label" for="customer-address">Mumbai Delivery Address</label>
+      <div class="bag-row-2">
+        <div>
+          <label class="bag-field-label" for="customer-name">Full Name *</label>
+          <input type="text" id="customer-name" class="bag-input" placeholder="Your name" required />
+        </div>
+        <div>
+          <label class="bag-field-label" for="customer-phone">WhatsApp Number *</label>
+          <input type="tel" id="customer-phone" class="bag-input" placeholder="10-digit mobile" maxlength="14" required />
+        </div>
+      </div>
+      <label class="bag-field-label" for="customer-address">Mumbai Delivery Address *</label>
       <textarea id="customer-address" class="bag-textarea" rows="2"
-        placeholder="Flat / Building, Street, Area, Mumbai Pincode"></textarea>
+        placeholder="Flat / Building, Street, Area, Landmark" required></textarea>
+      <label class="bag-field-label" for="customer-pincode">Mumbai Pincode *</label>
+      <input type="text" id="customer-pincode" class="bag-input" placeholder="400001" maxlength="6" inputmode="numeric" required />
+      <p class="bag-error" id="bag-error" role="alert" hidden></p>
       <p class="bag-delivery-note">
-        Once payment is done on WhatsApp, your BERRÉ NOIR order will be delivered within 2–3 days.
+        1. Confirm order on WhatsApp (+91 8356918580) · 2. Pay via UPI / link · 3. Delivered in 2–3 days.
       </p>
     </div>
     <div class="bag-footer">

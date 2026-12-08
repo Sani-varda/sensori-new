@@ -118,16 +118,31 @@ if (scrollyCanvas && scrollyRunway) {
   });
 }
 
-// 1. One-by-One Shopping Gallery Viewer
+// 1. One-by-One Shopping Gallery Viewer (All Studio & Pack Images)
 const gallerySlides = [
   { src: '/assets/new-hero-studio.png', label: 'Studio Signature', alt: 'BERRÉ NOIR studio signature donut' },
   { src: '/assets/new-chocolate-glazed.png', label: 'Midnight Noir', alt: 'BERRÉ NOIR chocolate berry glazed donut' },
   { src: '/assets/new-berry-cream.png', label: 'Blanc de Berry', alt: 'BERRÉ NOIR berry-glazed chocolate cream donut' },
   { src: '/assets/new-gourmet-berry.png', label: 'Ruby Indulgence', alt: 'BERRÉ NOIR gourmet berry chocolate donut' },
-  { src: '/assets/new-chocolate-closeup.png', label: 'Nutty Affair', alt: 'BERRÉ NOIR chocolate berry glazed donut close-up' },
-  { src: '/assets/new-assortment.png', label: 'Triple Temptation', alt: 'BERRÉ NOIR glossy berry and nut donut assortment' },
+  { src: '/assets/new-chocolate-closeup.png', label: 'Big Donuts · Box of 2', alt: 'BERRÉ NOIR chocolate berry glazed donut close-up' },
+  { src: '/assets/new-assortment.png', label: 'Big Donuts · Box of 4', alt: 'BERRÉ NOIR glossy berry and nut donut assortment' },
+  { src: '/assets/donut-six-pack.jpg', label: 'Big Donuts · Box of 6', alt: 'BERRÉ NOIR 6-pack marbled chocolate and berry donuts' },
+  { src: '/assets/bite-pack-6.jpg', label: 'Bite Size Donuts · Box of 6', alt: 'BERRÉ NOIR Bite Size Donuts Box of 6' },
+  { src: '/assets/bite-pack-12.jpg', label: 'Bite Size Donuts · Box of 12', alt: 'BERRÉ NOIR Bite Size Donuts Box of 12' },
+  { src: '/assets/bite-pack-18.jpg', label: 'Bite Size Donuts · Box of 18', alt: 'BERRÉ NOIR Bite Size Donuts Box of 18' },
   { src: '/assets/dark-chocolate-edition.jpg', label: 'Dark Chocolate Edition', alt: 'BERRÉ NOIR Dark Chocolate Edition donut' },
-  { src: '/assets/donut-six-pack.jpg', label: '6-Pack Marbled Edition', alt: 'BERRÉ NOIR 6-pack marbled chocolate and berry donuts' },
+  { src: '/assets/donut-bite-ref.jpg', label: 'Signature Bite View', alt: 'BERRÉ NOIR chocolate berry donut with bite' },
+  { src: '/assets/donut-classic.png', label: 'Classic Berry Bite', alt: 'BERRÉ NOIR classic chocolate berry donut' },
+  { src: '/assets/donut-nut.png', label: 'Berry & Toasted Nut', alt: 'BERRÉ NOIR berry nut chocolate glazed donut' },
+  { src: '/assets/donut-delight.png', label: 'Orchard Berry Delight', alt: 'BERRÉ NOIR berry-topped chocolate donut delight' },
+  { src: '/assets/donut-lifestyle.png', label: 'Studio Hold Close-Up', alt: 'BERRÉ NOIR berry-topped chocolate donut lifestyle close-up' },
+  { src: '/assets/donut-macro.png', label: 'Ganache & Berry Macro', alt: 'BERRÉ NOIR glossy chocolate berry donut close-up' },
+  { src: '/assets/donut-decadent.png', label: 'Decadent Chocolate', alt: 'BERRÉ NOIR decadent chocolate berry donut' },
+  { src: '/assets/donut-gourmet.png', label: 'Gourmet Berry Nut', alt: 'BERRÉ NOIR gourmet chocolate berry nut donut' },
+  { src: '/assets/donut-hindi-delight.png', label: 'Mumbai Launch Edition', alt: 'BERRÉ NOIR chocolate berry delight' },
+  { src: '/assets/berre-noir-hand.svg', label: 'Editorial Hand Hold', alt: 'Hand holding BERRÉ NOIR donut' },
+  { src: '/assets/berre-noir-nuts.svg', label: 'Berry & Pistachio Ring', alt: 'BERRÉ NOIR berry and toasted nut donut' },
+  { src: '/assets/berre-noir-teaser.jpg', label: 'Sensora Campaign', alt: 'BERRÉ NOIR by Sensora campaign poster' },
 ];
 
 const galleryMain = document.getElementById('gallery-main');
@@ -182,6 +197,15 @@ document.querySelectorAll('#box-options .pill-btn').forEach((btn) => {
     priceEl.textContent = formatINR(selectedPrice);
     if (miniCardPrice) miniCardPrice.textContent = formatINR(selectedPrice);
     if (miniCardPack) miniCardPack.textContent = selectedBox;
+    if (btn.dataset.preview) {
+      const matchIdx = gallerySlides.findIndex((s) => s.src === btn.dataset.preview);
+      if (matchIdx >= 0) {
+        showGallerySlide(matchIdx);
+      } else if (galleryMain) {
+        galleryMain.src = btn.dataset.preview;
+      }
+      if (miniCardImg) miniCardImg.src = btn.dataset.preview;
+    }
   });
 });
 
@@ -295,30 +319,91 @@ document.getElementById('add-to-bag-btn').addEventListener('click', () => {
 });
 
 const WHATSAPP_NUMBER = '918356918580';
+const STORAGE_KEY = 'sensora_mumbai_customer';
 const whatsappFallbackLink = document.getElementById('whatsapp-fallback-link');
 const customerNameInput = document.getElementById('customer-name');
+const customerPhoneInput = document.getElementById('customer-phone');
 const customerAddressInput = document.getElementById('customer-address');
+const customerPincodeInput = document.getElementById('customer-pincode');
+const bagErrorEl = document.getElementById('bag-error');
+
+// Restore saved customer details if present
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (saved) {
+    if (customerNameInput && saved.name) customerNameInput.value = saved.name;
+    if (customerPhoneInput && saved.phone) customerPhoneInput.value = saved.phone;
+    if (customerAddressInput && saved.address) customerAddressInput.value = saved.address;
+    if (customerPincodeInput && saved.pincode) customerPincodeInput.value = saved.pincode;
+  }
+} catch {
+  // ignore storage errors
+}
+
+function showBagError(msg, focusEl) {
+  if (bagErrorEl) {
+    bagErrorEl.textContent = msg;
+    bagErrorEl.hidden = false;
+  }
+  focusEl?.focus();
+}
 
 checkoutBtn.addEventListener('click', () => {
   if (cart.length === 0) return;
-  const customerName = customerNameInput?.value.trim() || '[Please enter your name]';
-  const customerAddress = customerAddressInput?.value.trim() || '[Please enter your Mumbai delivery address & pincode]';
+  if (bagErrorEl) bagErrorEl.hidden = true;
 
+  const customerName = customerNameInput?.value.trim() || '';
+  const customerPhone = (customerPhoneInput?.value || '').replace(/\D/g, '');
+  const customerAddress = customerAddressInput?.value.trim() || '';
+  const customerPincode = (customerPincodeInput?.value || '').replace(/\D/g, '');
+
+  if (customerName.length < 2) {
+    return showBagError('Please enter your full name.', customerNameInput);
+  }
+  if (customerPhone.length < 10) {
+    return showBagError('Please enter a valid 10-digit mobile number.', customerPhoneInput);
+  }
+  if (customerAddress.length < 8) {
+    return showBagError('Please enter your complete Mumbai delivery address.', customerAddressInput);
+  }
+  if (!/^\d{6}$/.test(customerPincode)) {
+    return showBagError('Please enter a valid 6-digit Mumbai pincode.', customerPincodeInput);
+  }
+
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        name: customerName,
+        phone: customerPhone,
+        address: customerAddress,
+        pincode: customerPincode,
+      })
+    );
+  } catch {
+    // ignore storage errors
+  }
+
+  const orderRef = `BN-${Date.now().toString(36).toUpperCase().slice(-5)}`;
   const lines = cart.map(
     (item, idx) =>
       `${idx + 1}. BERRÉ NOIR — ${item.box} (${item.finish}) × ${item.qty} = ${formatINR(item.price * item.qty)}`
   );
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
   const message = [
-    'Hello Sensori Mumbai, I would like to pre-order:',
+    `Hello Sensora Mumbai! Pre-Order Ref: ${orderRef}`,
     '',
+    '*Order Details:*',
     ...lines,
-    '',
     `Subtotal: ${formatINR(subtotal)}`,
-    `Name: ${customerName}`,
-    `Delivery Address (Mumbai): ${customerAddress}`,
     '',
-    'Note: Once payment is done, my order will be delivered within 2–3 days.',
+    '*Customer & Mumbai Delivery Address:*',
+    `Name: ${customerName}`,
+    `Phone: ${customerPhone}`,
+    `Address: ${customerAddress}`,
+    `Pincode: ${customerPincode}`,
+    '',
+    'Please share the UPI / payment link. Once payment is done, my order will be delivered within 2–3 days.',
   ].join('\n');
 
   const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

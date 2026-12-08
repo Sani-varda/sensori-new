@@ -521,6 +521,7 @@ body {
 }
 
 .gallery-stage {
+  position: relative;
   background: #ffffff;
   overflow: hidden;
   aspect-ratio: 4 / 4.4;
@@ -534,14 +535,45 @@ body {
   display: block;
 }
 
+.gallery-side-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 16, 16, 0.14);
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  font-size: 1.45rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.gallery-side-btn:hover {
+  background: #ffffff;
+  border-color: var(--ink);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.gallery-side-btn.is-prev {
+  left: 0.85rem;
+}
+
+.gallery-side-btn.is-next {
+  right: 0.85rem;
+}
+
 .gallery-controls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.85rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--border-subtle);
+  justify-content: center;
+  margin-top: 0.75rem;
 }
 
 .gallery-nav-btn {
@@ -1102,6 +1134,19 @@ body {
   gap: 0.4rem;
 }
 
+.bag-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.bag-error {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
 .bag-field-label {
   font-size: 0.74rem;
   font-weight: 500;
@@ -1406,6 +1451,15 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+}
+
+.flavour-img {
+  width: 100%;
+  aspect-ratio: 4 / 3.2;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 0.45rem;
+  background: var(--bg-card);
 }
 
 .flavour-num {
