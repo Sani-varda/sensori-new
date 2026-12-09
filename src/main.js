@@ -468,3 +468,32 @@ document.querySelectorAll('.faq-trigger').forEach((trigger) => {
     if (icon) icon.textContent = expanded ? '+' : '−';
   });
 });
+
+// 7. Flash Launch Pop-up Banner
+const promoPopup = document.getElementById('promo-popup');
+const promoBackdrop = document.getElementById('promo-backdrop');
+const promoCloseBtn = document.getElementById('promo-close-btn');
+const promoBannerLink = document.getElementById('promo-banner-link');
+const promoCtaBtn = document.getElementById('promo-cta-btn');
+
+function openPromoPopup() {
+  if (promoPopup) promoPopup.hidden = false;
+  if (promoBackdrop) promoBackdrop.hidden = false;
+}
+
+function closePromoPopup() {
+  if (promoPopup) promoPopup.hidden = true;
+  if (promoBackdrop) promoBackdrop.hidden = true;
+}
+
+if (promoPopup && promoBackdrop) {
+  setTimeout(openPromoPopup, 350);
+  promoCloseBtn?.addEventListener('click', closePromoPopup);
+  promoBackdrop.addEventListener('click', closePromoPopup);
+  [promoBannerLink, promoCtaBtn].forEach((el) => {
+    el?.addEventListener('click', closePromoPopup);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !promoPopup.hidden) closePromoPopup();
+  });
+}

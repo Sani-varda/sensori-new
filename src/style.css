@@ -1360,6 +1360,93 @@ body {
   padding-right: 0.5rem;
 }
 
+/* Flash Launch Pop-up Banner */
+.promo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(18, 10, 10, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.promo-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 61;
+  width: min(92vw, 860px);
+  background: #7b0000;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.promo-popup[hidden],
+.promo-backdrop[hidden] {
+  display: none;
+}
+
+.promo-close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(18, 10, 10, 0.55);
+  color: #ffffff;
+  font-size: 0.95rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.promo-close:hover {
+  background: #ffffff;
+  color: #7b0000;
+}
+
+.promo-banner-link {
+  display: block;
+  width: 100%;
+}
+
+.promo-banner-link img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.promo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  background: #450208;
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.promo-cta {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.42rem 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.promo-cta:hover {
+  background: #ffffff;
+  color: #450208;
+}
+
 /* PDF Copy Deck Editorial Sections (01–09) */
 .editorial-section,
 .collection-section,
