@@ -169,7 +169,8 @@ galleryNext?.addEventListener('click', () => showGallerySlide(galleryIdx + 1));
 // 2. Product Configurator & Bag Drawer + Mini Card Sync
 let selectedBox = 'Big Donuts · Box of 4';
 let selectedPrice = 750;
-let selectedFinish = 'The Original Berré';
+let selectedFinish = 'The Berré Doughnut';
+const selectedNuts = new Map();
 let qty = 1;
 const cart = [];
 
@@ -177,7 +178,26 @@ function formatINR(amount) {
   return `₹${Number(amount).toLocaleString('en-IN')}`;
 }
 
+function getNutsTotal() {
+  let sum = 0;
+  selectedNuts.forEach((p) => {
+    sum += p;
+  });
+  return sum;
+}
+
+function getUnitPrice() {
+  return selectedPrice + getNutsTotal();
+}
+
+function updatePriceDisplay() {
+  const total = getUnitPrice();
+  if (priceEl) priceEl.textContent = formatINR(total);
+  if (miniCardPrice) miniCardPrice.textContent = formatINR(total);
+}
+
 const priceEl = document.getElementById('selected-price');
+const flavourDescEl = document.getElementById('flavour-desc');
 const miniCardPrice = document.getElementById('mini-card-price');
 const miniCardPack = document.getElementById('mini-card-pack');
 const miniCardImg = document.getElementById('mini-card-img');
@@ -194,8 +214,7 @@ document.querySelectorAll('#box-options .pill-btn').forEach((btn) => {
     btn.classList.add('is-selected');
     selectedBox = btn.dataset.box;
     selectedPrice = Number(btn.dataset.price);
-    priceEl.textContent = formatINR(selectedPrice);
-    if (miniCardPrice) miniCardPrice.textContent = formatINR(selectedPrice);
+    updatePriceDisplay();
     if (miniCardPack) miniCardPack.textContent = selectedBox;
     if (btn.dataset.preview) {
       const matchIdx = gallerySlides.findIndex((s) => s.src === btn.dataset.preview);
@@ -214,6 +233,9 @@ document.querySelectorAll('#finish-options .pill-btn').forEach((btn) => {
     document.querySelectorAll('#finish-options .pill-btn').forEach((b) => b.classList.remove('is-selected'));
     btn.classList.add('is-selected');
     selectedFinish = btn.dataset.finish;
+    if (flavourDescEl && btn.dataset.desc) {
+      flavourDescEl.textContent = btn.dataset.desc;
+    }
     if (btn.dataset.preview) {
       const matchIdx = gallerySlides.findIndex((s) => s.src === btn.dataset.preview);
       if (matchIdx >= 0) {
@@ -223,6 +245,22 @@ document.querySelectorAll('#finish-options .pill-btn').forEach((btn) => {
       }
       if (miniCardImg) miniCardImg.src = btn.dataset.preview;
     }
+  });
+});
+
+// Add Nuts optional add-ons (multi-select)
+document.querySelectorAll('#nut-options .pill-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const nut = btn.dataset.nut;
+    const nutPrice = Number(btn.dataset.nutPrice);
+    if (selectedNuts.has(nut)) {
+      selectedNuts.delete(nut);
+      btn.classList.remove('is-selected');
+    } else {
+      selectedNuts.set(nut, nutPrice);
+      btn.classList.add('is-selected');
+    }
+    updatePriceDisplay();
   });
 });
 
@@ -284,7 +322,7 @@ function renderBag() {
       <div class="bag-item">
         <div>
           <p class="bag-item-title">BERRÉ NOIR — ${item.box}</p>
-          <p class="bag-item-meta">${item.finish} · Qty ${item.qty} · ${formatINR(item.price * item.qty)}</p>
+          <p class="bag-item-meta">${item.finish}${item.nuts ? ` · + ${item.nuts}` : ''} · Qty ${item.qty} · ${formatINR(item.price * item.qty)}</p>
         </div>
         <button type="button" class="bag-item-remove" data-remove="${index}">Remove</button>
       </div>
@@ -302,14 +340,21 @@ function renderBag() {
 }
 
 document.getElementById('add-to-bag-btn').addEventListener('click', () => {
-  const existing = cart.find((i) => i.box === selectedBox && i.finish === selectedFinish);
+  const nutsList = Array.from(selectedNuts.entries())
+    .map(([name, p]) => `${name} (+₹${p})`)
+    .join(', ');
+  const unitPrice = getUnitPrice();
+  const existing = cart.find(
+    (i) => i.box === selectedBox && i.finish === selectedFinish && i.nuts === nutsList
+  );
   if (existing) {
     existing.qty += qty;
   } else {
     cart.push({
       box: selectedBox,
       finish: selectedFinish,
-      price: selectedPrice,
+      nuts: nutsList,
+      price: unitPrice,
       qty,
     });
   }
@@ -387,7 +432,7 @@ checkoutBtn.addEventListener('click', () => {
   const orderRef = `BN-${Date.now().toString(36).toUpperCase().slice(-5)}`;
   const lines = cart.map(
     (item, idx) =>
-      `${idx + 1}. BERRÉ NOIR — ${item.box} (${item.finish}) × ${item.qty} = ${formatINR(item.price * item.qty)}`
+      `${idx + 1}. BERRÉ NOIR — ${item.box} (${item.finish}${item.nuts ? ` | Add Nuts: ${item.nuts}` : ''}) × ${item.qty} = ${formatINR(item.price * item.qty)}`
   );
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
   const message = [
