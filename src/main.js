@@ -448,7 +448,7 @@ checkoutBtn.addEventListener('click', () => {
     `Address: ${customerAddress}`,
     `Pincode: ${customerPincode}`,
     '',
-    'Please share the UPI / payment link. Once payment is done, my order will be delivered within 2–3 days.',
+    'Please share the UPI / payment link. Once payment is done, my order will be delivered within 2 days from the date of order creation.',
   ].join('\n');
 
   const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
