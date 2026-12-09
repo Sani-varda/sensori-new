@@ -13,9 +13,10 @@
   <meta name="theme-color" content="#8f0812" />
   <link rel="canonical" href="https://www.sensora.co.in/" />
 
-  <!-- Favicon -->
+  <!-- Favicon & AI Context -->
   <link rel="icon" type="image/svg+xml" href="/assets/sensori-mark.svg" />
   <link rel="apple-touch-icon" href="/assets/sensori-mark.svg" />
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Summary" />
 
   <!-- Local Geo Signals (Mumbai) -->
   <meta name="geo.region" content="IN-MH" />
@@ -50,16 +51,32 @@
           "logo": "https://www.sensora.co.in/assets/sensori-mark.svg",
           "telephone": "+918356918580",
           "priceRange": "₹400–₹1800",
-          "areaServed": {
-            "@type": "City",
-            "name": "Mumbai"
+          "servesCuisine": ["Gluten-Free Desserts", "Artisan Chocolate Donuts"],
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 19.0760,
+            "longitude": 72.8777
           },
+          "areaServed": [
+            { "@type": "City", "name": "Mumbai" },
+            { "@type": "AdministrativeArea", "name": "South Mumbai" },
+            { "@type": "AdministrativeArea", "name": "Bandra" },
+            { "@type": "AdministrativeArea", "name": "Khar" },
+            { "@type": "AdministrativeArea", "name": "Worli" },
+            { "@type": "AdministrativeArea", "name": "Lower Parel" },
+            { "@type": "AdministrativeArea", "name": "Juhu" },
+            { "@type": "AdministrativeArea", "name": "Andheri" },
+            { "@type": "AdministrativeArea", "name": "Powai" }
+          ],
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Mumbai",
             "addressRegion": "MH",
             "addressCountry": "IN"
-          }
+          },
+          "sameAs": [
+            "https://wa.me/918356918580"
+          ]
         },
         {
           "@type": "Product",
@@ -130,6 +147,12 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KT5MZ59G"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
 </head>
 
 <body>
@@ -610,9 +633,9 @@
             </button>
             <div class="faq-panel" hidden>
               <p>
-                We are launching in Mumbai in limited small batches. Select your box, enter your Mumbai delivery
-                address, and confirm via WhatsApp (+91 8356918580). We deliver within 2 days from the date of order
-                creation.
+                We are launching in Mumbai on 18th December in limited small batches across South Mumbai, Bandra, Khar,
+                Worli, Lower Parel, Juhu, Andheri, and Powai. Select your box, enter your Mumbai delivery address, and
+                confirm via WhatsApp (+91 8356918580). We deliver within 2 days from the date of order creation.
               </p>
             </div>
           </div>
@@ -692,8 +715,8 @@
   <div class="promo-popup" id="promo-popup" role="dialog" aria-modal="true" aria-label="Exclusive Launch 18th December Mumbai Pre-Orders" hidden>
     <button type="button" class="promo-close" id="promo-close-btn" aria-label="Close launch banner">✕</button>
     <a href="#shop" class="promo-banner-link" id="promo-banner-link">
-      <img src="/assets/flash-launch-banner.png"
-        alt="BERRÉ NOIR by Sensori — Exclusive Launch 18th December, Mumbai Pre-Orders Open" />
+      <img src="/assets/flash-launch-banner.png?v=2"
+        alt="BERRÉ NOIR by Sensora — Exclusive Launch 18th December, Mumbai Pre-Orders Open" />
     </a>
     <div class="promo-bar">
       <span>Mumbai! Pre-Orders are Open! · Exclusive Launch 18th December</span>

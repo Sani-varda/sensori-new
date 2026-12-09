@@ -1,8 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.sensora.co.in/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://www.sensora.co.in/assets/new-hero-studio.png</image:loc>
+      <image:title>BERRÉ NOIR The Original Berré — Gluten-Free Chocolate &amp; Berry Donut</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sensora.co.in/assets/new-assortment.png</image:loc>
+      <image:title>The Berré Doughnut Gluten-Free Box of 4 Assortment</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sensora.co.in/assets/dark-chocolate-edition.jpg</image:loc>
+      <image:title>Midnight Noir 100% Dark Chocolate Berry Donut</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sensora.co.in/assets/donut-six-pack.jpg</image:loc>
+      <image:title>BERRÉ NOIR Big Donuts Box of 6</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sensora.co.in/assets/bite-pack-6.jpg</image:loc>
+      <image:title>BERRÉ NOIR Bite Size Donuts Box of 6</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sensora.co.in/assets/bite-pack-12.jpg</image:loc>
+      <image:title>BERRÉ NOIR Bite Size Donuts Box of 12</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sensora.co.in/assets/bite-pack-18.jpg</image:loc>
+      <image:title>BERRÉ NOIR Bite Size Donuts Box of 18</image:title>
+    </image:image>
   </url>
 </urlset>
