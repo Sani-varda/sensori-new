@@ -2,37 +2,45 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://www.sensora.co.in/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <loc>https://www.sensori.co.in/</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://www.sensora.co.in/assets/new-hero-studio.png</image:loc>
-      <image:title>BERRÉ NOIR The Original Berré — Gluten-Free Chocolate &amp; Berry Donut</image:title>
+      <image:loc>https://www.sensori.co.in/assets/product-berre-donut-six.png</image:loc>
+      <image:title>THE BERRÉ DONUT — Gluten-Free Pure Chocolate &amp; Berry Mid Cocoa Donuts</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://www.sensora.co.in/assets/new-assortment.png</image:loc>
-      <image:title>The Berré Doughnut Gluten-Free Box of 4 Assortment</image:title>
+      <image:loc>https://www.sensori.co.in/assets/product-original-berre.png</image:loc>
+      <image:title>THE ORIGINAL BERRÉ — Milk, White Chocolate &amp; Berry Swirl Donuts</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://www.sensora.co.in/assets/dark-chocolate-edition.jpg</image:loc>
-      <image:title>Midnight Noir 100% Dark Chocolate Berry Donut</image:title>
+      <image:loc>https://www.sensori.co.in/assets/product-midnight-noir.png</image:loc>
+      <image:title>MIDNIGHT NOIR — 100% Dark Chocolate &amp; Berry Donuts with Gold Accents</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://www.sensora.co.in/assets/donut-six-pack.jpg</image:loc>
-      <image:title>BERRÉ NOIR Big Donuts Box of 6</image:title>
+      <image:loc>https://www.sensori.co.in/assets/chocolate-berry-cream-donut.png</image:loc>
+      <image:title>THE ORIGINAL BERRÉ Chocolate Berry Cream Donut</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://www.sensora.co.in/assets/bite-pack-6.jpg</image:loc>
-      <image:title>BERRÉ NOIR Bite Size Donuts Box of 6</image:title>
+      <image:loc>https://www.sensori.co.in/assets/midnight-noir-donut.png</image:loc>
+      <image:title>MIDNIGHT NOIR Glossy Dark Chocolate Berry Donut</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://www.sensora.co.in/assets/bite-pack-12.jpg</image:loc>
-      <image:title>BERRÉ NOIR Bite Size Donuts Box of 12</image:title>
+      <image:loc>https://www.sensori.co.in/assets/gallery-1-flatlay.jpg</image:loc>
+      <image:title>BERRÉ NOIR Chocolate and Fresh Berry Donuts Flat Lay</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://www.sensora.co.in/assets/bite-pack-18.jpg</image:loc>
-      <image:title>BERRÉ NOIR Bite Size Donuts Box of 18</image:title>
+      <image:loc>https://www.sensori.co.in/assets/gallery-2-berries-chocolate.jpg</image:loc>
+      <image:title>BERRÉ NOIR Snowflake Chocolate Donut with Strawberries and Blueberries</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sensori.co.in/assets/gallery-5-coffee-table.jpg</image:loc>
+      <image:title>BERRÉ NOIR Chocolate Snowflake Donuts with Coffee</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sensori.co.in/assets/gallery-6-festive-lineup.jpg</image:loc>
+      <image:title>BERRÉ NOIR Festive Chocolate Berry Donut Lineup</image:title>
     </image:image>
   </url>
 </urlset>

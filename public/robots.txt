@@ -32,4 +32,4 @@ Allow: /
 User-agent: Applebot
 Allow: /
 
-Sitemap: https://www.sensora.co.in/sitemap.xml
+Sitemap: https://www.sensori.co.in/sitemap.xml
