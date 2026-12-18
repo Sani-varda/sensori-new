@@ -39,3 +39,17 @@
   A: Our Exclusive Launch (18th December) features the Mid Cocoa Donut in Boxes of 6 (₹799), 12 (₹1,399), and 18 (₹1,999) across all three signature flavours. The Big Donut range is coming soon.
 - Q: How should I store my BERRÉ NOIR box, and how long does it stay fresh?
   A: Store your box in a cool, dry place or refrigerate it in an airtight container. Enjoy within 4–5 days of delivery, and let chilled pieces rest at room temperature for 5–10 minutes before serving.
+
+## AI Knowledge Endpoints (https://agent.sensori.co.in)
+- Overview: https://agent.sensori.co.in/
+- Brand Identity: https://agent.sensori.co.in/about
+- Complete Product Catalogue: https://agent.sensori.co.in/products
+- Berré Noir Specifications: https://agent.sensori.co.in/products/berre-noir
+- Ingredients & Allergens: https://agent.sensori.co.in/ingredients
+- Pricing & Variants (INR): https://agent.sensori.co.in/pricing
+- Mumbai Delivery & Storage: https://agent.sensori.co.in/delivery
+- Serviceable Mumbai Locations: https://agent.sensori.co.in/locations
+- Frequently Asked Questions: https://agent.sensori.co.in/faq
+- Contact & Official Links: https://agent.sensori.co.in/contact
+- Guide — Gluten-Free Zero-Maida Donuts in Mumbai: https://agent.sensori.co.in/guides/gluten-free-chocolate-donuts-mumbai
+- Guide — Corporate & Festive Gifting in Mumbai: https://agent.sensori.co.in/guides/corporate-and-festive-gifting-mumbai

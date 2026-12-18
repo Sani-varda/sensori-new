@@ -1,10 +1,16 @@
 /**
- * Cloudflare Worker — AI Bot Edge Router for www.sensori.co.in
+ * Cloudflare Worker — Dual-Site AI Edge Router for sensori.co.in & agent.sensori.co.in
  *
  * 1. Detects AI search & LLM crawlers via User-Agent.
- * 2. Rewrites `/` (or HTML requests) for AI bots to `/ai/index.html` (static zero-JS HTML + JSON-LD)
- *    or an optional `agents.sensori.co.in` subdomain.
- * 3. Redirects human browsers visiting `/ai` or `agents.sensori.co.in` back to `https://www.sensori.co.in/`.
+ * 2. On `agent.sensori.co.in` (or `agents.sensori.co.in`):
+ *    - Serves `/robots.txt`, `/sitemap.xml`, `/llms.txt` directly from www.sensori.co.in.
+ *    - Serves zero-JS static AI knowledge pages (`/`, `/about`, `/products`, `/products/berre-noir`,
+ *      `/ingredients`, `/pricing`, `/delivery`, `/locations`, `/faq`, `/contact`, `/guides/*`)
+ *      from `https://www.sensori.co.in/ai<path>/index.html`.
+ *    - Redirects human browsers (`301`) to `https://www.sensori.co.in/`.
+ * 3. On `www.sensori.co.in` / `sensori.co.in`:
+ *    - Serves matching zero-JS static AI pages to AI bots with `X-AI-Router: served-static-mirror`.
+ *    - Passes human visitors straight through to the React/Vite storefront.
  */
 
 const AI_BOT_PATTERNS = [
@@ -23,9 +29,29 @@ const AI_BOT_PATTERNS = [
   /Amazonbot/i,
 ];
 
+const AI_PAGE_ROUTES = new Set([
+  "/",
+  "/about",
+  "/products",
+  "/products/berre-noir",
+  "/ingredients",
+  "/pricing",
+  "/delivery",
+  "/locations",
+  "/faq",
+  "/contact",
+  "/guides/gluten-free-chocolate-donuts-mumbai",
+  "/guides/corporate-and-festive-gifting-mumbai",
+]);
+
 function isAiBot(userAgent) {
   if (!userAgent) return false;
   return AI_BOT_PATTERNS.some((rx) => rx.test(userAgent));
+}
+
+function normalizePath(pathname) {
+  if (pathname === "/index.html") return "/";
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 }
 
 export default {
@@ -33,28 +59,44 @@ export default {
     const url = new URL(request.url);
     const ua = request.headers.get("user-agent") || "";
     const bot = isAiBot(ua);
-
-    // Always serve static files directly (robots.txt, sitemap.xml, llms.txt, assets/*)
-    if (
-      url.pathname === "/robots.txt" ||
-      url.pathname === "/sitemap.xml" ||
-      url.pathname === "/llms.txt" ||
-      url.pathname.startsWith("/assets/")
-    ) {
-      return fetch(request);
-    }
-
+    const cleanPath = normalizePath(url.pathname);
     const isAgentHost =
       url.hostname === "agent.sensori.co.in" || url.hostname === "agents.sensori.co.in";
 
-    // Redirect humans away from the AI mirror subdomain or /ai path
-    if (!bot && (isAgentHost || url.pathname.startsWith("/ai"))) {
+    // Always serve static discovery files & assets
+    if (
+      cleanPath === "/robots.txt" ||
+      cleanPath === "/sitemap.xml" ||
+      cleanPath === "/llms.txt" ||
+      cleanPath.startsWith("/assets/")
+    ) {
+      if (isAgentHost) {
+        return fetch(`https://www.sensori.co.in${cleanPath}`, {
+          headers: { "User-Agent": ua },
+        });
+      }
+      return fetch(request);
+    }
+
+    // Redirect human visitors on agent subdomain or /ai* back to the human storefront
+    if (!bot && (isAgentHost || cleanPath === "/ai" || cleanPath.startsWith("/ai/"))) {
       return Response.redirect("https://www.sensori.co.in/", 301);
     }
 
-    // Route AI bots (on main domain or agent.sensori.co.in) to the zero-JS static AI mirror
-    if (bot && (isAgentHost || url.pathname === "/" || url.pathname === "/index.html")) {
-      const aiUrl = "https://www.sensori.co.in/ai/index.html";
+    // Resolve AI knowledge route (strip optional /ai prefix if requested directly)
+    const targetRoute = cleanPath.startsWith("/ai/")
+      ? normalizePath(cleanPath.slice(3))
+      : cleanPath === "/ai"
+        ? "/"
+        : cleanPath;
+
+    if (bot && (isAgentHost || AI_PAGE_ROUTES.has(targetRoute))) {
+      const resolvedPath = AI_PAGE_ROUTES.has(targetRoute) ? targetRoute : "/";
+      const aiUrl =
+        resolvedPath === "/"
+          ? "https://www.sensori.co.in/ai/index.html"
+          : `https://www.sensori.co.in/ai${resolvedPath}/index.html`;
+
       const res = await fetch(aiUrl, {
         headers: { "User-Agent": ua },
       });

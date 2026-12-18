@@ -42,6 +42,9 @@ export function CartDrawer({
   const [address, setAddress] = React.useState("");
   const [pincode, setPincode] = React.useState("");
   const [orderSent, setOrderSent] = React.useState(false);
+  const [paying, setPaying] = React.useState(false);
+  const [paymentId, setPaymentId] = React.useState<string | null>(null);
+  const [paymentError, setPaymentError] = React.useState<string | null>(null);
   const [invoiceId] = React.useState(
     () => `BN-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
   );
@@ -84,9 +87,104 @@ export function CartDrawer({
       `Address: ${address.trim() || "-"}`,
       `Pincode: ${pinTrimmed || "-"} (Mumbai Verified)`,
       ``,
-      `Status: Awaiting WhatsApp Order Confirmation`,
+      paymentId
+        ? `Payment Status: PAID ONLINE (Razorpay ID: ${paymentId})`
+        : `Status: Awaiting WhatsApp Order Confirmation`,
     ].join("\n");
-  }, [items, invoiceId, subtotal, name, phone, address, pinTrimmed]);
+  }, [items, invoiceId, subtotal, name, phone, address, pinTrimmed, paymentId]);
+
+  const handleRazorpayPay = async () => {
+    if (!formReady || paying) return;
+    setPaymentError(null);
+    setPaying(true);
+
+    try {
+      const itemsSummary = items
+        .map((it) => `${it.boxLabel} (${it.flavour}) x${it.qty}`)
+        .join(", ");
+
+      const res = await fetch("/api/razorpay/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amountInr: subtotal,
+          invoiceId,
+          customerName: name.trim(),
+          phone: phone.trim(),
+          address: address.trim(),
+          pincode: pinTrimmed,
+          itemsSummary,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.orderId) {
+        throw new Error(data.error || "Unable to start Razorpay checkout.");
+      }
+
+      const RazorpayCtor = (
+        window as unknown as {
+          Razorpay?: new (opts: Record<string, unknown>) => { open: () => void };
+        }
+      ).Razorpay;
+
+      if (!RazorpayCtor) {
+        throw new Error("Razorpay checkout script is still loading. Please try again.");
+      }
+
+      const rzp = new RazorpayCtor({
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency || "INR",
+        name: "BERRÉ NOIR by Sensori",
+        description: `Order ${invoiceId} · Mumbai 2-Day Delivery`,
+        order_id: data.orderId,
+        prefill: {
+          name: name.trim(),
+          contact: phone.trim(),
+        },
+        notes: {
+          invoice_id: invoiceId,
+          pincode: pinTrimmed,
+          address: address.trim(),
+        },
+        theme: {
+          color: HERO_RED,
+        },
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            const verifyRes = await fetch("/api/razorpay/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(response),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData.verified) {
+              throw new Error(verifyData.error || "Payment verification failed.");
+            }
+            setPaymentId(verifyData.paymentId);
+            setOrderSent(true);
+          } catch (err) {
+            setPaymentError(err instanceof Error ? err.message : "Verification failed.");
+          } finally {
+            setPaying(false);
+          }
+        },
+        modal: {
+          ondismiss: () => setPaying(false),
+        },
+      });
+
+      rzp.open();
+    } catch (err) {
+      setPaymentError(err instanceof Error ? err.message : "Payment could not be started.");
+      setPaying(false);
+    }
+  };
 
   const whatsAppHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     whatsAppMessage,
@@ -284,10 +382,14 @@ export function CartDrawer({
                     <span className="text-xs font-bold text-[#121010]">{invoiceId}</span>
                   </div>
                   <span
-                    style={{ color: HERO_RED }}
+                    style={{ color: paymentId ? "#15803d" : HERO_RED }}
                     className="border border-[#8f0812]/25 bg-white px-2.5 py-1 text-[10px] font-bold tracking-[0.12em] uppercase"
                   >
-                    {orderSent ? "Confirmed via WhatsApp" : "Ready to Confirm"}
+                    {paymentId
+                      ? `Paid · ${paymentId}`
+                      : orderSent
+                        ? "Confirmed via WhatsApp"
+                        : "Ready to Confirm"}
                   </span>
                 </div>
 
@@ -313,7 +415,7 @@ export function CartDrawer({
                   </span>
                   <div className="grid grid-cols-3 gap-2 text-[10px]">
                     <div className="border-t-2 border-[#8f0812] pt-1.5 font-semibold text-[#121010]">
-                      1. WhatsApp Order
+                      {paymentId ? "1. Paid Online ✓" : "1. Order / Pay"}
                     </div>
                     <div className="border-t-2 border-[#121010]/15 pt-1.5 text-[#121010]/65">
                       2. Crafted Fresh
@@ -325,7 +427,47 @@ export function CartDrawer({
                 </div>
               </div>
 
-              {/* 4. WhatsApp QR Code + Send CTA */}
+              {/* 4. Online Payment (Razorpay) */}
+              <div className="border border-[#121010]/15 p-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#121010]">
+                    Pay Online · UPI / Cards / Netbanking
+                  </span>
+                  <span className="text-[10px] font-semibold uppercase text-[#121010]/55">
+                    Razorpay Secured
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={!formReady || paying}
+                  onClick={handleRazorpayPay}
+                  style={{
+                    backgroundColor: paymentId
+                      ? "#15803d"
+                      : formReady
+                        ? "#121010"
+                        : "rgba(18,16,16,0.22)",
+                  }}
+                  className={`w-full px-4 py-3 text-xs font-bold tracking-[0.1em] uppercase text-white transition-opacity ${
+                    formReady && !paying ? "cursor-pointer hover:opacity-90" : "cursor-not-allowed"
+                  }`}
+                >
+                  {paymentId
+                    ? `Payment Confirmed (${paymentId}) ✓`
+                    : paying
+                      ? "Opening Razorpay..."
+                      : formReady
+                        ? `Pay ₹${subtotal.toLocaleString("en-IN")} with Razorpay →`
+                        : "Enter Address & Mumbai Pincode to Pay"}
+                </button>
+                {paymentError && (
+                  <p style={{ color: HERO_RED }} className="mt-2 mb-0 text-[11px] font-medium">
+                    {paymentError}
+                  </p>
+                )}
+              </div>
+
+              {/* 5. WhatsApp QR Code + Send CTA */}
               <div className="flex flex-col gap-3 border border-[#121010]/12 p-4 sm:flex-row sm:items-center">
                 <div className="flex shrink-0 flex-col items-center">
                   <div className="border border-[#121010]/15 bg-white p-1.5">
