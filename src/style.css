@@ -257,10 +257,12 @@ body {
 
 /* Central Floating + 360° Rotating Product Stage (sits in front of giant title) */
 @keyframes heroFloatBob {
+
   0%,
   100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-16px);
   }
@@ -270,6 +272,7 @@ body {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -388,18 +391,7 @@ body {
 
 /* Right-Edge Brand Stamp */
 .edge-brand {
-  position: absolute;
-  right: clamp(5.2rem, 8.5vw, 7.8rem);
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 5;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  color: #ffffff;
-  pointer-events: none;
+  display: none;
 }
 
 /* Vertical Letter-by-Letter Marquee on Hero Right Edge */
@@ -407,6 +399,7 @@ body {
   0% {
     transform: translateY(0%);
   }
+
   100% {
     transform: translateY(-50%);
   }
@@ -415,7 +408,7 @@ body {
 .hero-vertical-marquee {
   position: absolute;
   right: var(--pad-x);
-  top: clamp(3.6rem, 7vh, 4.6rem);
+  top: clamp(8.5rem, 15vh, 10.5rem);
   bottom: clamp(5.2rem, 11vh, 6.8rem);
   z-index: 6;
   overflow: hidden;
@@ -444,14 +437,15 @@ body {
 
 @media (max-width: 768px) {
   .hero-vertical-marquee {
-    right: 0.6rem;
-    top: 3.8rem;
-    bottom: 6rem;
+    right: 0.4rem;
+    top: 4.5rem;
+    bottom: 7.5rem;
   }
 
   .hero-vertical-track {
-    font-size: 1.15rem;
-    letter-spacing: 0.05em;
+    font-size: 0.92rem;
+    letter-spacing: 0.04em;
+    opacity: 0.88;
   }
 
   .edge-brand {
@@ -464,6 +458,7 @@ body {
   0% {
     transform: translateX(0%);
   }
+
   100% {
     transform: translateX(-50%);
   }
@@ -497,11 +492,13 @@ body {
 
 /* Hero Right-Side Festive Promo */
 @keyframes heroFlashPulse {
+
   0%,
   100% {
     opacity: 1;
     text-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
   }
+
   50% {
     opacity: 0.48;
     text-shadow: 0 0 4px rgba(255, 255, 255, 0.1);
@@ -1472,12 +1469,10 @@ body {
 .scrolly-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(18, 8, 6, 0.72) 0%,
-    rgba(18, 8, 6, 0.12) 42%,
-    rgba(18, 8, 6, 0.22) 100%
-  );
+  background: linear-gradient(to top,
+      rgba(18, 8, 6, 0.72) 0%,
+      rgba(18, 8, 6, 0.12) 42%,
+      rgba(18, 8, 6, 0.22) 100%);
   pointer-events: none;
 }
 
@@ -1544,6 +1539,7 @@ body {
   from {
     transform: translateX(0);
   }
+
   to {
     transform: translateX(-50%);
   }
@@ -2113,8 +2109,8 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 1.5rem;
-    padding: 5.25rem var(--pad-x) 2rem;
+    gap: 1.25rem;
+    padding: 4.75rem 2.25rem 1.75rem var(--pad-x);
     overflow: visible;
   }
 
@@ -2224,6 +2220,18 @@ body {
   .services-grid,
   .footer-grid {
     grid-template-columns: 1fr;
+    gap: 1.75rem;
+    padding-top: 2rem;
+  }
+
+  .footer-sleigh-banner {
+    padding: 0.75rem 0.5rem 0.25rem;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
 
   .ritual-strip {

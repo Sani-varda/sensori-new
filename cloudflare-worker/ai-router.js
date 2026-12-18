@@ -44,15 +44,20 @@ export default {
       return fetch(request);
     }
 
+    const isAgentHost =
+      url.hostname === "agent.sensori.co.in" || url.hostname === "agents.sensori.co.in";
+
     // Redirect humans away from the AI mirror subdomain or /ai path
-    if (!bot && (url.hostname === "agents.sensori.co.in" || url.pathname.startsWith("/ai"))) {
+    if (!bot && (isAgentHost || url.pathname.startsWith("/ai"))) {
       return Response.redirect("https://www.sensori.co.in/", 301);
     }
 
-    // Route AI bots to the zero-JS static AI mirror
-    if (bot && (url.pathname === "/" || url.pathname === "/index.html")) {
-      const aiUrl = new URL("/ai/index.html", url.origin);
-      const res = await fetch(new Request(aiUrl.toString(), request));
+    // Route AI bots (on main domain or agent.sensori.co.in) to the zero-JS static AI mirror
+    if (bot && (isAgentHost || url.pathname === "/" || url.pathname === "/index.html")) {
+      const aiUrl = "https://www.sensori.co.in/ai/index.html";
+      const res = await fetch(aiUrl, {
+        headers: { "User-Agent": ua },
+      });
       const headers = new Headers(res.headers);
       headers.set("X-AI-Router", "served-static-mirror");
       headers.set("Vary", "User-Agent");

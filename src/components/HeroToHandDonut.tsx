@@ -510,7 +510,7 @@ export function HandShowcaseSection() {
       >
         <div className="grid flex-1 w-full grid-cols-1 items-center md:grid-cols-[1fr_auto]">
           {/* Left half: Editorial heading + copy stretching edge-to-edge */}
-          <div className="flex h-full flex-col justify-start px-4 pt-12 pb-8 md:px-6 md:pt-20 lg:px-8 lg:pt-24">
+          <div className="flex h-full flex-col justify-start px-4 pt-8 pb-6 md:px-6 md:pt-20 md:pb-8 lg:px-8 lg:pt-24">
             <h2
               style={{ fontFamily: "var(--font-display)" }}
               className="mb-6 text-[clamp(1.75rem,2.8vw,2.75rem)] leading-[1.06] font-bold tracking-[-0.03em] text-[#121010] uppercase"
@@ -567,7 +567,7 @@ export function HandShowcaseSection() {
 
           {/* Right half: flush right, sharp edges, bigger */}
           <div className="relative flex h-full w-full items-center justify-end overflow-hidden">
-            <div className="relative aspect-[1117/1408] h-full max-h-[96vh] w-auto max-w-full">
+            <div className="relative aspect-[1117/1408] h-full max-h-[62vh] w-full md:max-h-[96vh] md:w-auto md:max-w-full">
               <img
                 src="/assets/portrait-without-donut.svg"
                 alt="Hand ready to hold BERRÉ NOIR chocolate snowflake donut"
@@ -635,8 +635,8 @@ export function HandShowcaseSection() {
                   className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] select-none"
                 />
 
-                {/* Comprehensive Hover Details & Ingredients Overlay */}
-                <div className="absolute inset-0 flex flex-col justify-between bg-[#150e0c]/84 p-5 text-white opacity-0 backdrop-blur-[6px] transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:p-6">
+                {/* Comprehensive Hover Details & Ingredients Overlay (Desktop) */}
+                <div className="hidden md:flex absolute inset-0 flex-col justify-between bg-[#150e0c]/84 p-5 text-white opacity-0 backdrop-blur-[6px] transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:p-6">
                   <div>
                     <p className="m-0 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#e6b89c]">
                       {prod.subtitle}
@@ -681,6 +681,22 @@ export function HandShowcaseSection() {
               <div className="mt-0.5 px-3 text-xs text-[#121010]/60">
                 ₹{prod.price.toLocaleString("en-IN")}
               </div>
+              {/* Mobile Touch Details & Ingredients (visible without hover) */}
+              <div className="mt-2 px-3 pb-4 md:hidden">
+                <p className="m-0 text-xs leading-relaxed text-[#121010]/75">
+                  {prod.description}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {prod.ingredients.map((ing) => (
+                    <span
+                      key={ing}
+                      className="border border-[#121010]/15 bg-[#faf9f8] px-2 py-0.5 text-[10px] font-medium text-[#121010]/80"
+                    >
+                      {ing}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </button>
           ))}
         </div>
@@ -695,9 +711,9 @@ export function HandShowcaseSection() {
           background:
             "radial-gradient(circle at 55% 42%, #c4111e 0%, #8f0812 46%, #450208 100%)",
         }}
-        className="relative w-full overflow-hidden text-white py-14 md:py-20"
+        className="relative w-full overflow-hidden text-white py-10 md:py-20"
       >
-        <div className="grid w-full grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.28fr_0.72fr] lg:gap-10 lg:px-8 xl:grid-cols-[1.35fr_0.65fr]">
+        <div className="grid w-full grid-cols-1 items-center gap-7 px-4 sm:px-6 lg:grid-cols-[1.28fr_0.72fr] lg:gap-10 lg:px-8 xl:grid-cols-[1.35fr_0.65fr]">
           {/* Left: Editorial Copy + Bottom Stats (left) & Product Donut (right-center) */}
           <div className="relative grid grid-cols-1 items-center gap-8 sm:grid-cols-[1fr_auto] sm:gap-2 lg:min-h-[540px]">
             <div className="relative z-10 flex h-full flex-col justify-between gap-10">
@@ -721,7 +737,7 @@ export function HandShowcaseSection() {
               </div>
 
               {/* Bottom 3 Big Stat Callouts (Dialed reference style) */}
-              <div className="flex flex-wrap items-end gap-7 sm:gap-10">
+              <div className="grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:items-end sm:gap-10">
                 <div>
                   <div className="flex items-baseline gap-1">
                     <span className="text-[clamp(2.2rem,3.6vw,3.2rem)] leading-none font-light tracking-[-0.03em] text-white">
@@ -768,7 +784,7 @@ export function HandShowcaseSection() {
               <div
                 ref={cartTargetRef}
                 id="donut-cart-target"
-                className="pointer-events-none relative aspect-square w-[310px] sm:w-[380px] lg:w-[460px] xl:w-[500px]"
+                className="pointer-events-none relative aspect-square w-[230px] sm:w-[380px] lg:w-[460px] xl:w-[500px]"
               >
                 <img
                   ref={cartLandedRef}
@@ -776,7 +792,7 @@ export function HandShowcaseSection() {
                   alt={activeDonutAlt}
                   style={{ opacity: 0 }}
                   className={`h-full w-full object-contain drop-shadow-[0_28px_40px_rgba(0,0,0,0.65)] select-none ${
-                    selectedFlavour === "THE ORIGINAL BERRÉ" ? "scale-[1.28]" : ""
+                    selectedFlavour === "THE ORIGINAL BERRÉ" ? "scale-[1.18] sm:scale-[1.28]" : ""
                   }`}
                 />
               </div>
@@ -825,7 +841,7 @@ export function HandShowcaseSection() {
               </p>
 
               {/* Split Sharp Action Bar: Qty on left + Add to cart & Price on right */}
-              <div className="grid grid-cols-[120px_1fr] overflow-hidden">
+              <div className="grid grid-cols-[106px_1fr] overflow-hidden sm:grid-cols-[120px_1fr]">
                 <div className="flex items-center justify-between bg-[#c4bcb6]/60 px-3 py-3 text-xs font-medium text-[#121010]">
                   <span className="text-[#121010]/75">Qty</span>
                   <div className="flex items-center gap-2">

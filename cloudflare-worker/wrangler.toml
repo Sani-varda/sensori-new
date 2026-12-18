@@ -5,5 +5,5 @@ compatibility_date = "2026-12-01"
 routes = [
   { pattern = "www.sensori.co.in/*", zone_name = "sensori.co.in" },
   { pattern = "sensori.co.in/*", zone_name = "sensori.co.in" },
-  { pattern = "agents.sensori.co.in/*", zone_name = "sensori.co.in" }
+  { pattern = "agent.sensori.co.in/*", zone_name = "sensori.co.in" }
 ]
