@@ -3,6 +3,11 @@ dist/
 .DS_Store
 *.log
 
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
 # Unused raw video-split & intermediate SVG sequences
 public/assets/frames/
 public/assets/rotate360/

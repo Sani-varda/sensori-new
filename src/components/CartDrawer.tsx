@@ -39,15 +39,17 @@ export function CartDrawer({
 }: CartDrawerProps) {
   const [name, setName] = React.useState("");
   const [phone, setPhone] = React.useState("");
+  const [email, setEmail] = React.useState("");
   const [address, setAddress] = React.useState("");
   const [pincode, setPincode] = React.useState("");
   const [orderSent, setOrderSent] = React.useState(false);
   const [paying, setPaying] = React.useState(false);
   const [paymentId, setPaymentId] = React.useState<string | null>(null);
   const [paymentError, setPaymentError] = React.useState<string | null>(null);
-  const [invoiceId] = React.useState(
+  const [invoiceId, setInvoiceId] = React.useState(
     () => `BN-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
   );
+  const payingRef = React.useRef(false);
 
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
   const totalCount = items.reduce((sum, item) => sum + item.qty, 0);
@@ -94,26 +96,27 @@ export function CartDrawer({
   }, [items, invoiceId, subtotal, name, phone, address, pinTrimmed, paymentId]);
 
   const handleRazorpayPay = async () => {
-    if (!formReady || paying) return;
+    if (!formReady || payingRef.current || paymentId) return;
+    payingRef.current = true;
     setPaymentError(null);
     setPaying(true);
 
     try {
-      const itemsSummary = items
-        .map((it) => `${it.boxLabel} (${it.flavour}) x${it.qty}`)
-        .join(", ");
-
       const res = await fetch("/api/razorpay/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amountInr: subtotal,
-          invoiceId,
+          items: items.map((it) => ({
+            boxLabel: it.boxLabel,
+            flavour: it.flavour,
+            nuts: it.nuts,
+            qty: it.qty,
+          })),
           customerName: name.trim(),
           phone: phone.trim(),
+          email: email.trim(),
           address: address.trim(),
           pincode: pinTrimmed,
-          itemsSummary,
         }),
       });
 
@@ -122,9 +125,16 @@ export function CartDrawer({
         throw new Error(data.error || "Unable to start Razorpay checkout.");
       }
 
+      if (typeof data.invoiceId === "string" && data.invoiceId) {
+        setInvoiceId(data.invoiceId);
+      }
+
       const RazorpayCtor = (
         window as unknown as {
-          Razorpay?: new (opts: Record<string, unknown>) => { open: () => void };
+          Razorpay?: new (opts: Record<string, unknown>) => {
+            open: () => void;
+            on: (event: string, callback: (res: unknown) => void) => void;
+          };
         }
       ).Razorpay;
 
@@ -132,19 +142,27 @@ export function CartDrawer({
         throw new Error("Razorpay checkout script is still loading. Please try again.");
       }
 
+      const activeInvoice = data.invoiceId || invoiceId;
+      const publicKeyId =
+        data.keyId || (import.meta.env.VITE_RAZORPAY_KEY_ID as string | undefined);
+      if (!publicKeyId) {
+        throw new Error("Razorpay key is not configured.");
+      }
+
       const rzp = new RazorpayCtor({
-        key: data.keyId,
+        key: publicKeyId,
         amount: data.amount,
         currency: data.currency || "INR",
         name: "BERRÉ NOIR by Sensori",
-        description: `Order ${invoiceId} · Mumbai 2-Day Delivery`,
+        description: `Order ${activeInvoice} · Mumbai 2-Day Delivery`,
         order_id: data.orderId,
         prefill: {
           name: name.trim(),
           contact: phone.trim(),
+          email: email.trim() || undefined,
         },
         notes: {
-          invoice_id: invoiceId,
+          invoice_id: activeInvoice,
           pincode: pinTrimmed,
           address: address.trim(),
         },
@@ -166,22 +184,44 @@ export function CartDrawer({
             if (!verifyRes.ok || !verifyData.verified) {
               throw new Error(verifyData.error || "Payment verification failed.");
             }
+            if (typeof verifyData.invoiceId === "string" && verifyData.invoiceId) {
+              setInvoiceId(verifyData.invoiceId);
+            }
             setPaymentId(verifyData.paymentId);
             setOrderSent(true);
           } catch (err) {
             setPaymentError(err instanceof Error ? err.message : "Verification failed.");
           } finally {
+            payingRef.current = false;
             setPaying(false);
           }
         },
         modal: {
-          ondismiss: () => setPaying(false),
+          ondismiss: () => {
+            payingRef.current = false;
+            setPaying(false);
+            setPaymentError((prev) =>
+              prev ? prev : "Payment cancelled. Your bag is saved — you can try again anytime.",
+            );
+          },
         },
+      });
+
+      rzp.on("payment.failed", (failure: unknown) => {
+        const errObj = (failure as { error?: { description?: string; reason?: string } })?.error;
+        const msg =
+          errObj?.description ||
+          errObj?.reason ||
+          "Payment failed. Please try another payment method.";
+        setPaymentError(msg);
+        payingRef.current = false;
+        setPaying(false);
       });
 
       rzp.open();
     } catch (err) {
       setPaymentError(err instanceof Error ? err.message : "Payment could not be started.");
+      payingRef.current = false;
       setPaying(false);
     }
   };
@@ -190,9 +230,96 @@ export function CartDrawer({
     whatsAppMessage,
   )}`;
 
-  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=168x168&margin=6&data=${encodeURIComponent(
-    whatsAppHref,
-  )}`;
+  const handlePrintInvoice = () => {
+    const win = window.open("", "_blank", "width=680,height=820");
+    if (!win) return;
+    win.opener = null;
+
+    const doc = win.document;
+    doc.title = `Invoice ${invoiceId}`;
+
+    const body = doc.body;
+    body.setAttribute(
+      "style",
+      "font-family:system-ui,sans-serif;padding:32px;color:#121010;max-width:600px;margin:0 auto",
+    );
+
+    const h2 = doc.createElement("h2");
+    h2.setAttribute("style", "margin:0 0 4px;color:#8f0812");
+    h2.textContent = "BERRÉ NOIR by Sensori";
+    body.appendChild(h2);
+
+    const sub = doc.createElement("p");
+    sub.setAttribute("style", "margin:0 0 20px;font-size:13px;color:#555");
+    sub.textContent = `Order Invoice · ${invoiceId} · ${new Date().toLocaleDateString("en-IN")}`;
+    body.appendChild(sub);
+
+    const cust = doc.createElement("p");
+    cust.setAttribute("style", "font-size:13px;line-height:1.6;white-space:pre-line");
+    cust.textContent = [
+      `Customer: ${name.trim()}`,
+      `Phone: ${phone.trim()}`,
+      ...(email.trim() ? [`Email: ${email.trim()}`] : []),
+      `Delivery Address: ${address.trim()}, Mumbai ${pinTrimmed}`,
+    ].join("\n");
+    body.appendChild(cust);
+
+    const table = doc.createElement("table");
+    table.setAttribute("style", "width:100%;border-collapse:collapse;margin:20px 0;font-size:13px");
+
+    const thead = doc.createElement("thead");
+    const headRow = doc.createElement("tr");
+    for (const [label, align] of [
+      ["Item", "left"],
+      ["Qty", "center"],
+      ["Amount", "right"],
+    ] as const) {
+      const th = doc.createElement("th");
+      th.setAttribute("style", `text-align:${align};padding:8px;border-bottom:2px solid #121010`);
+      th.textContent = label;
+      headRow.appendChild(th);
+    }
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = doc.createElement("tbody");
+    for (const it of items) {
+      const tr = doc.createElement("tr");
+      const tdItem = doc.createElement("td");
+      tdItem.setAttribute("style", "padding:8px;border-bottom:1px solid #eee");
+      tdItem.textContent = `${it.boxLabel} — ${it.flavour}${
+        it.nuts.length ? ` (+ ${it.nuts.join(", ")})` : ""
+      }`;
+
+      const tdQty = doc.createElement("td");
+      tdQty.setAttribute("style", "padding:8px;border-bottom:1px solid #eee;text-align:center");
+      tdQty.textContent = String(it.qty);
+
+      const tdAmt = doc.createElement("td");
+      tdAmt.setAttribute("style", "padding:8px;border-bottom:1px solid #eee;text-align:right");
+      tdAmt.textContent = `₹${(it.unitPrice * it.qty).toLocaleString("en-IN")}`;
+
+      tr.append(tdItem, tdQty, tdAmt);
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    body.appendChild(table);
+
+    const totalEl = doc.createElement("p");
+    totalEl.setAttribute("style", "text-align:right;font-size:16px;font-weight:700");
+    totalEl.textContent = `Total: ₹${subtotal.toLocaleString("en-IN")}`;
+    body.appendChild(totalEl);
+
+    const footer = doc.createElement("p");
+    footer.setAttribute("style", "font-size:12px;color:#555;border-top:1px solid #eee;padding-top:12px");
+    footer.textContent = `${
+      paymentId ? `Paid Online (Razorpay ID: ${paymentId})` : "Confirmed via WhatsApp"
+    } · Delivery within 2 days across Mumbai.`;
+    body.appendChild(footer);
+
+    win.focus();
+    win.print();
+  };
 
   React.useEffect(() => {
     if (!open) return;
@@ -268,8 +395,9 @@ export function CartDrawer({
                           <button
                             type="button"
                             aria-label="Decrease item quantity"
+                            disabled={paying || Boolean(paymentId)}
                             onClick={() => onUpdateQty(item.id, -1)}
-                            className="px-2 py-0.5 font-semibold hover:bg-[#121010]/5"
+                            className="px-2 py-0.5 font-semibold hover:bg-[#121010]/5 disabled:opacity-40"
                           >
                             −
                           </button>
@@ -277,8 +405,9 @@ export function CartDrawer({
                           <button
                             type="button"
                             aria-label="Increase item quantity"
+                            disabled={paying || Boolean(paymentId)}
                             onClick={() => onUpdateQty(item.id, 1)}
-                            className="px-2 py-0.5 font-semibold hover:bg-[#121010]/5"
+                            className="px-2 py-0.5 font-semibold hover:bg-[#121010]/5 disabled:opacity-40"
                           >
                             +
                           </button>
@@ -325,6 +454,14 @@ export function CartDrawer({
                       className="w-full border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
                     />
                   </div>
+
+                  <input
+                    type="email"
+                    placeholder="Email (optional, for payment receipt)"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                  />
 
                   <textarea
                     rows={2}
@@ -439,7 +576,7 @@ export function CartDrawer({
                 </div>
                 <button
                   type="button"
-                  disabled={!formReady || paying}
+                  disabled={!formReady || paying || Boolean(paymentId)}
                   onClick={handleRazorpayPay}
                   style={{
                     backgroundColor: paymentId
@@ -449,7 +586,7 @@ export function CartDrawer({
                         : "rgba(18,16,16,0.22)",
                   }}
                   className={`w-full px-4 py-3 text-xs font-bold tracking-[0.1em] uppercase text-white transition-opacity ${
-                    formReady && !paying ? "cursor-pointer hover:opacity-90" : "cursor-not-allowed"
+                    formReady && !paying && !paymentId ? "cursor-pointer hover:opacity-90" : "cursor-not-allowed"
                   }`}
                 >
                   {paymentId
@@ -467,52 +604,45 @@ export function CartDrawer({
                 )}
               </div>
 
-              {/* 5. WhatsApp QR Code + Send CTA */}
-              <div className="flex flex-col gap-3 border border-[#121010]/12 p-4 sm:flex-row sm:items-center">
-                <div className="flex shrink-0 flex-col items-center">
-                  <div className="border border-[#121010]/15 bg-white p-1.5">
-                    <img
-                      src={qrSrc}
-                      alt="Scan QR code to send order on WhatsApp"
-                      width={116}
-                      height={116}
-                      className="block h-[116px] w-[116px]"
-                    />
-                  </div>
-                  <span className="mt-1 text-[10px] font-medium text-[#121010]/60">
-                    Scan to order on mobile
-                  </span>
-                </div>
+              {/* 5. WhatsApp Order Confirmation CTA (No QR Code) */}
+              <div className="flex flex-col gap-2.5 border border-[#121010]/12 p-4">
+                <p className="m-0 text-xs leading-relaxed text-[#121010]/75">
+                  All order items, invoice <strong>{invoiceId}</strong>, and your verified Mumbai address will be sent directly to our WhatsApp atelier.
+                </p>
+                <a
+                  href={formReady ? whatsAppHref : undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    if (!formReady) {
+                      e.preventDefault();
+                      return;
+                    }
+                    setOrderSent(true);
+                  }}
+                  style={{
+                    backgroundColor: formReady ? HERO_RED : "rgba(18,16,16,0.22)",
+                  }}
+                  className={`inline-flex w-full items-center justify-center px-4 py-3 text-center text-xs font-bold tracking-[0.1em] uppercase text-white transition-opacity ${
+                    formReady ? "cursor-pointer hover:opacity-90" : "cursor-not-allowed"
+                  }`}
+                >
+                  {orderSent
+                    ? "Order Sent on WhatsApp ✓"
+                    : formReady
+                      ? "Send Order on WhatsApp →"
+                      : "Enter Address & Mumbai Pincode"}
+                </a>
 
-                <div className="flex flex-1 flex-col gap-2">
-                  <p className="m-0 text-xs leading-relaxed text-[#121010]/75">
-                    All order items, invoice <strong>{invoiceId}</strong>, and your verified Mumbai address will be sent directly to our WhatsApp atelier.
-                  </p>
-                  <a
-                    href={formReady ? whatsAppHref : undefined}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => {
-                      if (!formReady) {
-                        e.preventDefault();
-                        return;
-                      }
-                      setOrderSent(true);
-                    }}
-                    style={{
-                      backgroundColor: formReady ? HERO_RED : "rgba(18,16,16,0.22)",
-                    }}
-                    className={`inline-flex w-full items-center justify-center px-4 py-3 text-center text-xs font-bold tracking-[0.1em] uppercase text-white transition-opacity ${
-                      formReady ? "cursor-pointer hover:opacity-90" : "cursor-not-allowed"
-                    }`}
+                {(paymentId || orderSent) && (
+                  <button
+                    type="button"
+                    onClick={handlePrintInvoice}
+                    className="w-full border border-[#121010]/25 bg-white px-4 py-2.5 text-xs font-semibold tracking-[0.08em] uppercase text-[#121010] transition-colors hover:bg-[#121010] hover:text-white"
                   >
-                    {orderSent
-                      ? "Order Sent on WhatsApp ✓"
-                      : formReady
-                        ? "Send Order on WhatsApp →"
-                        : "Enter Address & Mumbai Pincode"}
-                  </a>
-                </div>
+                    Download / Print Invoice ({invoiceId})
+                  </button>
+                )}
               </div>
             </div>
           )}

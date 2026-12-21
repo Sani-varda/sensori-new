@@ -753,6 +753,26 @@ const css = `
 }
 `
 
+function safeHashId(): string {
+  try {
+    return decodeURIComponent(location.hash.replace(/^#/, ""))
+  } catch {
+    return ""
+  }
+}
+
+function safeHref(href: string): string {
+  const trimmed = href.trim()
+  if (trimmed.startsWith("/") || trimmed.startsWith("#")) return trimmed
+  try {
+    const parsed = new URL(trimmed)
+    if (["https:", "http:", "mailto:", "tel:"].includes(parsed.protocol)) return trimmed
+  } catch {
+    // fallback below
+  }
+  return "#"
+}
+
 function Headline({ text, id, slit }: { text: string; id: string; slit: boolean }) {
   let n = 0
   const lines = text.split("\n")
@@ -874,7 +894,7 @@ export default function SlitTypeFaq({
   // A #hash naming a question opens it and brings it into view.
   React.useEffect(() => {
     const fromHash = () => {
-      const h = decodeURIComponent(location.hash.replace(/^#/, ""))
+      const h = safeHashId()
       if (!h || !ids.includes(h)) return
       const cur = openRef.current
       if (!cur.includes(h)) commit(single ? [h] : [...cur, h])
@@ -928,7 +948,7 @@ export default function SlitTypeFaq({
     commit(isOpen ? open.filter((o) => o !== id) : single ? [id] : [...open, id])
     if (syncHash && typeof history !== "undefined") {
       // Closing clears the hash only if it names this question; a host page's own hash stays.
-      const ownHash = decodeURIComponent(location.hash.replace(/^#/, "")) === id
+      const ownHash = safeHashId() === id
       if (!isOpen || ownHash) history.replaceState(history.state, "", location.pathname + location.search + (isOpen ? "" : "#" + id))
     }
   }
@@ -1205,7 +1225,7 @@ export default function SlitTypeFaq({
         {contact ? (
           <div className="stf-contact">
             <p>{contact.prompt}</p>
-            <a className="stf-cta" href={contact.href}>
+            <a className="stf-cta" href={safeHref(contact.href)}>
               <span>
                 {contact.label} <Arrow />
               </span>
