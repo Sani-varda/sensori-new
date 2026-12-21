@@ -20,7 +20,23 @@ type CartDrawerProps = {
 };
 
 const HERO_RED = "#8f0812";
+const RAZORPAY_BLUE = "#3395FF";
+const RAZORPAY_NAVY = "#072654";
 const WHATSAPP_NUMBER = "918356918580";
+
+function RazorpayMark({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M14.5 2L8.2 13.4l4.1 1.7L9.8 22 19 8.7l-4.5-1.9L14.5 2z" fill="currentColor" />
+      <path d="M5.2 19.6L9.7 9.9l3.1 1.3-3.5 8.4H5.2z" fill="currentColor" opacity="0.55" />
+    </svg>
+  );
+}
 
 /** Mumbai pincodes: 400001 to 400107 */
 export function isValidMumbaiPincode(pin: string): boolean {
@@ -149,6 +165,10 @@ export function CartDrawer({
         description: `Order ${activeInvoice} · Mumbai 2-Day Delivery`,
         order_id: data.orderId,
         one_click_checkout: true,
+        theme: {
+          color: RAZORPAY_BLUE,
+          backdrop_color: "rgba(7, 38, 84, 0.55)",
+        },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
@@ -490,44 +510,83 @@ export function CartDrawer({
                 </div>
               </div>
 
-              {/* 4. Online Payment (Razorpay) */}
-              <div className="border border-[#121010]/15 p-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#121010]">
-                    Pay Online · UPI / Cards / Netbanking
-                  </span>
-                  <span className="text-[10px] font-semibold uppercase text-[#121010]/55">
-                    Razorpay Secured
+              {/* 4. Online Payment — Official Razorpay Magic Checkout Theme */}
+              <div className="overflow-hidden rounded-md border border-[#3395FF]/35 bg-white shadow-sm">
+                <div className="flex items-center justify-between border-b border-[#3395FF]/20 bg-[#F0F7FF] px-4 py-2.5">
+                  <div className="flex items-center gap-1.5" style={{ color: RAZORPAY_NAVY }}>
+                    <RazorpayMark className="h-4 w-4 text-[#3395FF]" />
+                    <span className="text-xs font-extrabold tracking-[-0.01em]">
+                      Razorpay
+                    </span>
+                    <span className="rounded bg-[#3395FF]/15 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.06em] uppercase text-[#0B5CC4]">
+                      Magic Checkout
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#072654]/75">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-3 w-3 text-[#15803d]">
+                      <path
+                        d="M4.5 7V5a3.5 3.5 0 1 1 7 0v2M3.5 7h9v6.5h-9V7z"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    Secured
                   </span>
                 </div>
-                <button
-                  type="button"
-                  disabled={!formReady || paying || Boolean(paymentId)}
-                  onClick={handleRazorpayPay}
-                  style={{
-                    backgroundColor: paymentId
-                      ? "#15803d"
-                      : formReady
-                        ? "#121010"
-                        : "rgba(18,16,16,0.22)",
-                  }}
-                  className={`w-full px-4 py-3 text-xs font-bold tracking-[0.1em] uppercase text-white transition-opacity ${
-                    formReady && !paying && !paymentId ? "cursor-pointer hover:opacity-90" : "cursor-not-allowed"
-                  }`}
-                >
-                  {paymentId
-                    ? `Payment Confirmed (${paymentId}) ✓`
-                    : paying
-                      ? "Opening Razorpay..."
-                      : formReady
-                        ? `Pay ₹${subtotal.toLocaleString("en-IN")} · Magic Checkout →`
-                        : "Add Items to Pay"}
-                </button>
-                {paymentError && (
-                  <p style={{ color: HERO_RED }} className="mt-2 mb-0 text-[11px] font-medium">
-                    {paymentError}
+
+                <div className="p-4">
+                  <div className="mb-3 flex flex-wrap items-center gap-1.5">
+                    {["UPI", "Cards", "Netbanking", "Wallets"].map((method) => (
+                      <span
+                        key={method}
+                        className="rounded border border-[#072654]/12 bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-semibold text-[#072654]/80"
+                      >
+                        {method}
+                      </span>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={!formReady || paying || Boolean(paymentId)}
+                    onClick={handleRazorpayPay}
+                    style={{
+                      backgroundColor: paymentId
+                        ? "#15803d"
+                        : formReady
+                          ? RAZORPAY_BLUE
+                          : "rgba(7,38,84,0.22)",
+                    }}
+                    className={`flex w-full items-center justify-center gap-2 rounded px-4 py-3 text-xs font-bold tracking-[0.04em] text-white shadow-sm transition-colors ${
+                      formReady && !paying && !paymentId
+                        ? "cursor-pointer hover:bg-[#1D7BE5]"
+                        : "cursor-not-allowed"
+                    }`}
+                  >
+                    {!paymentId && <RazorpayMark className="h-4 w-4 text-white" />}
+                    <span>
+                      {paymentId
+                        ? `Payment Confirmed (${paymentId}) ✓`
+                        : paying
+                          ? "Opening Razorpay Magic Checkout..."
+                          : formReady
+                            ? `Pay ₹${subtotal.toLocaleString("en-IN")} via Razorpay`
+                            : "Add Items to Pay"}
+                    </span>
+                  </button>
+
+                  <p className="mt-2.5 mb-0 text-center text-[10px] font-medium text-[#072654]/60">
+                    256-bit SSL encrypted · Instant phone OTP &amp; saved Mumbai addresses
                   </p>
-                )}
+
+                  {paymentError && (
+                    <p style={{ color: HERO_RED }} className="mt-2 mb-0 text-center text-[11px] font-medium">
+                      {paymentError}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* 5. WhatsApp Order Confirmation CTA (No QR Code) */}
