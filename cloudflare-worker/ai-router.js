@@ -211,7 +211,7 @@ function requireSupabaseConfig(env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase environment secrets are not configured");
   }
-  return env.SUPABASE_URL.replace(/\/+$/, "");
+  return env.SUPABASE_URL.replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
 }
 
 async function supabaseInsertOrder(env, row) {
@@ -465,19 +465,18 @@ async function handleCreateOrder(request, env, origin) {
       unitPrice,
       qty,
     });
-    const skuSlug = `${item.boxLabel}-${item.flavour}${hasMixNuts ? "-nuts" : ""}`
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40);
+    const skuSlug = `${item.boxLabel}_${item.flavour}${hasMixNuts ? "_nuts" : ""}`
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 32);
     lineItems.push({
-      item_id: `${skuSlug}-${idx + 1}`,
+      sku: `BN_${skuSlug}`,
+      variant_id: `VAR_${skuSlug}_${idx + 1}`,
       name: `${item.boxLabel} — ${item.flavour}${hasMixNuts ? " + Mix Nuts" : ""}`,
-      offer_price: unitPrice * qty * 100,
-      original_price: unitPrice * qty * 100,
-      quantity: qty,
       price: unitPrice * 100,
-      description: "Made on demand · Gluten-free pure chocolate & fresh berries",
+      offer_price: unitPrice * 100,
+      quantity: qty,
     });
   }
 
@@ -547,12 +546,25 @@ async function handleCreateOrder(request, env, origin) {
   }
 
   if (!rzpRes.ok || !rzpData?.id) {
-    console.error(JSON.stringify({ event: "razorpay_create_failed", status: rzpRes.status }));
+    const rzpErrorDesc =
+      typeof rzpData?.error?.description === "string" ? rzpData.error.description : "";
+    console.error(
+      JSON.stringify({
+        event: "razorpay_create_failed",
+        status: rzpRes.status,
+        code: rzpData?.error?.code,
+        description: rzpErrorDesc,
+      }),
+    );
     await supabaseMarkInvoiceFailed(env, serverInvoiceId);
     if (rzpRes.status === 401) {
       return jsonResponse({ error: "Razorpay authentication failed" }, 401, cors);
     }
-    return jsonResponse({ error: "Unable to create payment order" }, 500, cors);
+    return jsonResponse(
+      { error: rzpErrorDesc || "Unable to create payment order" },
+      500,
+      cors,
+    );
   }
 
   // 3. Link razorpay_order_id onto the stored Supabase row
