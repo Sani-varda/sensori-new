@@ -149,9 +149,6 @@ export function CartDrawer({
         description: `Order ${activeInvoice} · Mumbai 2-Day Delivery`,
         order_id: data.orderId,
         one_click_checkout: true,
-        theme: {
-          color: HERO_RED,
-        },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
