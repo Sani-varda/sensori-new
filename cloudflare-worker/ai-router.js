@@ -384,21 +384,26 @@ async function handleCreateOrder(request, env, origin) {
   if (!Array.isArray(items) || items.length === 0 || items.length > 20) {
     return jsonResponse({ error: "Cart must contain 1 to 20 items" }, 400, cors);
   }
-  if (typeof customerName !== "string") {
-    return jsonResponse({ error: "Valid customer name is required" }, 400, cors);
-  }
-  const cleanName = customerName.trim();
-  if (cleanName.length < 2 || cleanName.length > 100) {
-    return jsonResponse({ error: "Customer name must be 2–100 characters" }, 400, cors);
+
+  // Magic Checkout collects phone OTP + saved delivery address inside the modal.
+  // Keep fields optional when omitted, while strictly validating any value provided.
+  let cleanName = "Magic Checkout Customer";
+  if (typeof customerName === "string" && customerName.trim().length > 0) {
+    const trimmed = customerName.trim();
+    if (trimmed.length < 2 || trimmed.length > 100) {
+      return jsonResponse({ error: "Customer name must be 2–100 characters" }, 400, cors);
+    }
+    cleanName = trimmed;
   }
 
-  if (typeof phone !== "string") {
-    return jsonResponse({ error: "Valid phone number is required" }, 400, cors);
-  }
-  const cleanPhone = phone.trim();
-  const phoneDigits = cleanPhone.replace(/\D/g, "");
-  if (phoneDigits.length < 8 || phoneDigits.length > 15 || cleanPhone.length > 25) {
-    return jsonResponse({ error: "Phone number must contain 8–15 digits" }, 400, cors);
+  let cleanPhone = "0000000000";
+  if (typeof phone === "string" && phone.trim().length > 0) {
+    const trimmed = phone.trim();
+    const phoneDigits = trimmed.replace(/\D/g, "");
+    if (phoneDigits.length < 8 || phoneDigits.length > 15 || trimmed.length > 25) {
+      return jsonResponse({ error: "Phone number must contain 8–15 digits" }, 400, cors);
+    }
+    cleanPhone = trimmed;
   }
 
   let cleanEmail = null;
@@ -409,27 +414,33 @@ async function handleCreateOrder(request, env, origin) {
     cleanEmail = email.trim();
   }
 
-  if (typeof address !== "string") {
-    return jsonResponse({ error: "Full Mumbai delivery address is required" }, 400, cors);
-  }
-  const cleanAddress = address.trim();
-  if (cleanAddress.length < 6 || cleanAddress.length > 300) {
-    return jsonResponse({ error: "Delivery address must be 6–300 characters" }, 400, cors);
+  let cleanAddress = "Pending Magic Checkout";
+  if (typeof address === "string" && address.trim().length > 0) {
+    const trimmed = address.trim();
+    if (trimmed.length < 6 || trimmed.length > 300) {
+      return jsonResponse({ error: "Delivery address must be 6–300 characters" }, 400, cors);
+    }
+    cleanAddress = trimmed;
   }
 
-  if (!isValidMumbaiPincode(pincode)) {
-    return jsonResponse(
-      { error: "Delivery is currently available only in Mumbai (pincodes 400001–400107)" },
-      400,
-      cors,
-    );
+  let cleanPin = "400001";
+  if (typeof pincode === "string" && pincode.trim().length > 0) {
+    if (!isValidMumbaiPincode(pincode)) {
+      return jsonResponse(
+        { error: "Delivery is currently available only in Mumbai (pincodes 400001–400107)" },
+        400,
+        cors,
+      );
+    }
+    cleanPin = pincode.trim();
   }
-  const cleanPin = pincode.trim();
 
-  // Recompute total strictly on the server
+  // Recompute total & Magic Checkout line items strictly on the server
   let totalInr = 0;
   const sanitizedItems = [];
-  for (const item of items) {
+  const lineItems = [];
+  for (let idx = 0; idx < items.length; idx += 1) {
+    const item = items[idx];
     if (!isPlainObject(item) || typeof item.boxLabel !== "string") {
       return jsonResponse({ error: "Invalid cart item" }, 400, cors);
     }
@@ -453,6 +464,20 @@ async function handleCreateOrder(request, env, origin) {
       nuts: hasMixNuts ? ["Mix Nuts"] : [],
       unitPrice,
       qty,
+    });
+    const skuSlug = `${item.boxLabel}-${item.flavour}${hasMixNuts ? "-nuts" : ""}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40);
+    lineItems.push({
+      item_id: `${skuSlug}-${idx + 1}`,
+      name: `${item.boxLabel} — ${item.flavour}${hasMixNuts ? " + Mix Nuts" : ""}`,
+      offer_price: unitPrice * qty * 100,
+      original_price: unitPrice * qty * 100,
+      quantity: qty,
+      price: unitPrice * 100,
+      description: "Made on demand · Gluten-free pure chocolate & fresh berries",
     });
   }
 
@@ -505,13 +530,12 @@ async function handleCreateOrder(request, env, origin) {
         amount: amountPaise,
         currency: "INR",
         receipt: serverInvoiceId,
+        // Passing line_items_total & line_items activates Razorpay Magic Checkout
+        line_items_total: amountPaise,
+        line_items: lineItems,
         notes: {
           brand: "BERRÉ NOIR by Sensori",
-          customer_name: cleanName.slice(0, 100),
-          phone: cleanPhone.slice(0, 25),
-          email: (cleanEmail || "").slice(0, 100),
-          address: cleanAddress.slice(0, 220),
-          pincode: cleanPin,
+          checkout: "magic",
           items: itemsSummary.slice(0, 240),
         },
       }),
@@ -642,15 +666,161 @@ async function handleVerifyPayment(request, env, origin) {
     }
   }
 
+  let syncedCustomer = null;
+  try {
+    syncedCustomer = await syncCustomerFromRazorpayOrder(env, razorpay_order_id, auth);
+  } catch {
+    // Non-fatal: payment is already verified & marked paid
+  }
+
   return jsonResponse(
     {
       verified: true,
       orderId: razorpay_order_id,
       paymentId: razorpay_payment_id,
       invoiceId: dbOrder.invoice_id,
+      ...(syncedCustomer ? { customer: syncedCustomer } : {}),
     },
     200,
     cors,
+  );
+}
+
+// Fetch the customer & delivery address chosen inside Magic Checkout and persist to Supabase
+async function syncCustomerFromRazorpayOrder(env, razorpayOrderId, basicAuth) {
+  const orderRes = await fetch(
+    `https://api.razorpay.com/v1/orders/${encodeURIComponent(razorpayOrderId)}`,
+    { headers: { Authorization: `Basic ${basicAuth}` } },
+  );
+  if (!orderRes.ok) return null;
+  const orderData = await orderRes.json();
+  const cd = orderData?.customer_details;
+  const addr = cd?.shipping_address;
+
+  const fullName =
+    typeof addr?.name === "string" && addr.name.trim().length >= 2
+      ? addr.name.trim().slice(0, 120)
+      : typeof cd?.name === "string" && cd.name.trim().length >= 2
+        ? cd.name.trim().slice(0, 120)
+        : null;
+
+  const rawContact = addr?.contact || cd?.contact || "";
+  const phoneStr = typeof rawContact === "string" ? rawContact.trim().slice(0, 30) : "";
+  const phoneOk = phoneStr.replace(/\D/g, "").length >= 8;
+
+  const rawEmail = cd?.email || "";
+  const emailStr =
+    typeof rawEmail === "string" && isValidEmail(rawEmail.trim()) ? rawEmail.trim().slice(0, 120) : null;
+
+  const addressParts = [addr?.line1, addr?.line2, addr?.city, addr?.state]
+    .filter((p) => typeof p === "string" && p.trim().length > 0)
+    .map((p) => p.trim());
+  const fullAddress = addressParts.length ? addressParts.join(", ").slice(0, 300) : null;
+
+  const rawPin = typeof addr?.zipcode === "string" ? addr.zipcode.replace(/\D/g, "").slice(0, 6) : "";
+  const pinOk = /^\d{6}$/.test(rawPin);
+
+  const patch = {};
+  if (fullName) patch.customer_name = fullName;
+  if (phoneOk) patch.customer_phone = phoneStr;
+  if (emailStr) patch.customer_email = emailStr;
+  if (fullAddress && fullAddress.length >= 6) patch.delivery_address = fullAddress;
+  if (pinOk) patch.pincode = rawPin;
+
+  if (Object.keys(patch).length > 0) {
+    const base = requireSupabaseConfig(env);
+    await fetch(
+      `${base}/rest/v1/orders?razorpay_order_id=eq.${encodeURIComponent(razorpayOrderId)}`,
+      {
+        method: "PATCH",
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify(patch),
+      },
+    );
+  }
+
+  return {
+    name: fullName || "",
+    phone: phoneOk ? phoneStr : "",
+    email: emailStr || "",
+    address: fullAddress || "",
+    pincode: pinOk ? rawPin : "",
+  };
+}
+
+// Magic Checkout: Shipping Info API (public, no auth required per Razorpay docs)
+async function handleShippingInfo(request) {
+  if (!isJsonContentType(request)) {
+    return jsonResponse({ error: "Content-Type must be application/json" }, 415);
+  }
+  const raw = await readBoundedText(request, MAX_WEBHOOK_BODY_BYTES);
+  if (!raw.ok) {
+    return jsonResponse({ error: raw.error }, 413);
+  }
+  let body;
+  try {
+    body = JSON.parse(raw.text);
+  } catch {
+    return jsonResponse({ error: "Invalid JSON payload" }, 400);
+  }
+
+  const inputAddresses = Array.isArray(body?.addresses) ? body.addresses : [];
+  const addresses = inputAddresses.slice(0, 20).map((addr, idx) => {
+    const id = typeof addr?.id === "string" || typeof addr?.id === "number" ? String(addr.id) : String(idx);
+    const zipcode = typeof addr?.zipcode === "string" ? addr.zipcode.trim() : "";
+    const country = typeof addr?.country === "string" ? addr.country.trim().toUpperCase() : "IN";
+    const serviceable = country === "IN" && isValidMumbaiPincode(zipcode);
+
+    return {
+      id,
+      zipcode,
+      country,
+      shipping_methods: [
+        {
+          id: "mumbai-2day",
+          name: serviceable ? "Mumbai Fresh Dispatch" : "Outside Mumbai (Unavailable)",
+          description: serviceable
+            ? "Made on demand · Delivered within 2 days"
+            : "Currently delivering only in Mumbai (400001–400107)",
+          serviceable,
+          shipping_fee: 0,
+          cod: false,
+          cod_fee: 0,
+        },
+      ],
+    };
+  });
+
+  return jsonResponse({ addresses }, 200);
+}
+
+// Magic Checkout: Promotions APIs (safe empty defaults until promo codes are configured)
+async function handleGetPromotions(request) {
+  const raw = await readBoundedText(request, MAX_API_BODY_BYTES);
+  if (!raw.ok) {
+    return jsonResponse({ error: raw.error }, 413);
+  }
+  return jsonResponse({ promotions: [] }, 200);
+}
+
+async function handleApplyPromotions(request) {
+  const raw = await readBoundedText(request, MAX_API_BODY_BYTES);
+  if (!raw.ok) {
+    return jsonResponse({ error: raw.error }, 413);
+  }
+  return jsonResponse(
+    {
+      error: {
+        code: "INVALID_PROMOTION_CODE",
+        description: "No active promo codes are available right now.",
+      },
+    },
+    400,
   );
 }
 
@@ -717,6 +887,10 @@ async function handleWebhook(request, env) {
       }
       if (dbOrder.status === "created") {
         await supabaseMarkOrderPaid(env, orderId, paymentId, amountInr, eventId);
+      }
+      if (env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET) {
+        const auth = btoa(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`);
+        await syncCustomerFromRazorpayOrder(env, orderId, auth).catch(() => {});
       }
     } catch {
       // Return 500 so Razorpay retries the webhook cleanly
@@ -1702,6 +1876,35 @@ export default {
           return jsonResponse({ error: "Method not allowed" }, 405);
         }
         return handleWebhook(request, env);
+      }
+
+      // Magic Checkout server-to-server endpoints (no auth required per Razorpay docs)
+      if (cleanPath === "/api/razorpay/shipping-info") {
+        if (request.method !== "POST") {
+          return jsonResponse({ error: "Method not allowed" }, 405);
+        }
+        if (!(await checkRateLimit(request, env, "magic-shipping", 120))) {
+          return jsonResponse({ error: "Too many requests" }, 429, { "Retry-After": "60" });
+        }
+        return handleShippingInfo(request);
+      }
+      if (cleanPath === "/api/razorpay/get-promotions") {
+        if (request.method !== "POST") {
+          return jsonResponse({ error: "Method not allowed" }, 405);
+        }
+        if (!(await checkRateLimit(request, env, "magic-promo", 120))) {
+          return jsonResponse({ error: "Too many requests" }, 429, { "Retry-After": "60" });
+        }
+        return handleGetPromotions(request);
+      }
+      if (cleanPath === "/api/razorpay/apply-promotions") {
+        if (request.method !== "POST") {
+          return jsonResponse({ error: "Method not allowed" }, 405);
+        }
+        if (!(await checkRateLimit(request, env, "magic-promo", 120))) {
+          return jsonResponse({ error: "Too many requests" }, 429, { "Retry-After": "60" });
+        }
+        return handleApplyPromotions(request);
       }
 
       // Enforce strict Origin on browser-initiated checkout endpoints
