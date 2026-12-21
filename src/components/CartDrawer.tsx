@@ -71,7 +71,15 @@ export function CartDrawer({
   const totalCount = items.reduce((sum, item) => sum + item.qty, 0);
 
   const pinTrimmed = pincode.trim();
-  const formReady = items.length > 0;
+  const pinHas6Digits = /^\d{6}$/.test(pinTrimmed);
+  const pinValid = isValidMumbaiPincode(pinTrimmed);
+
+  const formReady =
+    items.length > 0 &&
+    name.trim().length > 1 &&
+    phone.trim().length >= 8 &&
+    address.trim().length > 5 &&
+    pinValid;
 
   const whatsAppMessage = React.useMemo(() => {
     const itemLines = items.map((item, idx) => {
@@ -92,10 +100,10 @@ export function CartDrawer({
       `*Delivery:* Mumbai (Within 2 Days · On-Demand Fresh Batch)`,
       ``,
       `*Customer & Delivery Address:*`,
-      `Name: ${name.trim() || "Shared in Magic Checkout"}`,
-      `Phone: ${phone.trim() || "Shared in Magic Checkout"}`,
-      `Address: ${address.trim() || "Shared in Magic Checkout"}`,
-      `Pincode: ${pinTrimmed || "Verified Mumbai"}`,
+      `Name: ${name.trim() || "-"}`,
+      `Phone: ${phone.trim() || "-"}`,
+      `Address: ${address.trim() || "-"}`,
+      `Pincode: ${pinTrimmed || "-"} (Mumbai Verified)`,
       ``,
       paymentId
         ? `Payment Status: PAID ONLINE (Razorpay ID: ${paymentId})`
@@ -164,7 +172,16 @@ export function CartDrawer({
         name: "BERRÉ NOIR by Sensori",
         description: `Order ${activeInvoice} · Mumbai 2-Day Delivery`,
         order_id: data.orderId,
-        one_click_checkout: true,
+        prefill: {
+          name: name.trim(),
+          contact: phone.trim(),
+          email: email.trim() || undefined,
+        },
+        notes: {
+          invoice_id: activeInvoice,
+          pincode: pinTrimmed,
+          address: address.trim(),
+        },
         theme: {
           color: RAZORPAY_BLUE,
           backdrop_color: "rgba(7, 38, 84, 0.55)",
@@ -438,21 +455,82 @@ export function CartDrawer({
                 </ul>
               </div>
 
-              {/* 2. Delivery Address via Razorpay Magic Checkout */}
-              <div className="border border-[#121010]/12 bg-[#faf9f8] p-4">
-                <span className="mb-1.5 block text-[11px] font-bold tracking-[0.16em] uppercase text-[#121010]/55">
-                  2 · Mumbai Delivery (Magic Checkout)
+              {/* 2. Delivery Address & Mumbai Pincode Verification */}
+              <div>
+                <span className="mb-2.5 block text-[11px] font-bold tracking-[0.16em] uppercase text-[#121010]/55">
+                  2 · Mumbai Delivery Address &amp; Pincode Verification
                 </span>
-                <p className="m-0 text-xs leading-relaxed text-[#121010]/75">
-                  Phone OTP and your saved delivery address are verified securely inside{" "}
-                  <strong>Razorpay Magic Checkout</strong>. Currently delivering across{" "}
-                  <strong>Mumbai (pincodes 400001–400107)</strong> within 2 days.
-                </p>
-                {(address || pinTrimmed) && (
-                  <p className="mt-2 mb-0 text-[11px] font-semibold text-emerald-800">
-                    ✓ Selected: {address || "Mumbai"} {pinTrimmed ? `(${pinTrimmed})` : ""}
-                  </p>
-                )}
+
+                <div className="grid grid-cols-1 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      placeholder="Full Name *"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="w-full border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                    />
+                    <input
+                      type="tel"
+                      placeholder="WhatsApp / Phone *"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="w-full border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                    />
+                  </div>
+
+                  <input
+                    type="email"
+                    placeholder="Email (optional, for payment receipt)"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                  />
+
+                  <textarea
+                    rows={2}
+                    placeholder="Flat / Building / Street / Landmark *"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    className="w-full resize-none border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                  />
+
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        placeholder="Mumbai Pincode (e.g. 400001) *"
+                        value={pincode}
+                        onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                        className="w-full border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                      />
+                      <span
+                        className={`shrink-0 border px-2.5 py-2 text-[11px] font-semibold uppercase ${
+                          !pinHas6Digits
+                            ? "border-[#121010]/15 text-[#121010]/50"
+                            : pinValid
+                              ? "border-emerald-700/30 bg-emerald-50 text-emerald-800"
+                              : "border-[#8f0812]/30 bg-[#8f0812]/5 text-[#8f0812]"
+                        }`}
+                      >
+                        {!pinHas6Digits ? "6 Digits" : pinValid ? "Mumbai ✓" : "Invalid"}
+                      </span>
+                    </div>
+
+                    {pinHas6Digits && !pinValid && (
+                      <p style={{ color: HERO_RED }} className="mt-1.5 mb-0 text-[11px] font-medium">
+                        Sorry — we currently deliver only within Mumbai (pincodes 400001–400107).
+                      </p>
+                    )}
+                    {pinValid && (
+                      <p className="mt-1.5 mb-0 text-[11px] font-medium text-emerald-800">
+                        ✓ Pincode {pinTrimmed} verified for Mumbai 2-day on-demand delivery.
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
 
               {/* 3. Invoice, Order Confirmation & Delivery Status */}
@@ -519,7 +597,7 @@ export function CartDrawer({
                       Razorpay
                     </span>
                     <span className="rounded bg-[#3395FF]/15 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.06em] uppercase text-[#0B5CC4]">
-                      Magic Checkout
+                      Checkout
                     </span>
                   </div>
                   <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#072654]/75">
@@ -570,15 +648,15 @@ export function CartDrawer({
                       {paymentId
                         ? `Payment Confirmed (${paymentId}) ✓`
                         : paying
-                          ? "Opening Razorpay Magic Checkout..."
+                          ? "Opening Razorpay..."
                           : formReady
                             ? `Pay ₹${subtotal.toLocaleString("en-IN")} via Razorpay`
-                            : "Add Items to Pay"}
+                            : "Enter Address & Mumbai Pincode to Pay"}
                     </span>
                   </button>
 
                   <p className="mt-2.5 mb-0 text-center text-[10px] font-medium text-[#072654]/60">
-                    256-bit SSL encrypted · Instant phone OTP &amp; saved Mumbai addresses
+                    256-bit SSL encrypted · Secured by Razorpay Standard Checkout
                   </p>
 
                   {paymentError && (
@@ -616,7 +694,7 @@ export function CartDrawer({
                     ? "Order Sent on WhatsApp ✓"
                     : formReady
                       ? "Send Order on WhatsApp →"
-                      : "Add Items to Order"}
+                      : "Enter Address & Mumbai Pincode"}
                 </a>
 
                 {(paymentId || orderSent) && (

@@ -60,6 +60,12 @@ const ALLOWED_FLAVOURS = new Set([
   "MIDNIGHT NOIR",
 ]);
 
+const FLAVOUR_IMAGES = {
+  "THE BERRÉ DONUT": "https://www.sensori.co.in/assets/product-berre-donut-six.png",
+  "THE ORIGINAL BERRÉ": "https://www.sensori.co.in/assets/product-original-berre.png",
+  "MIDNIGHT NOIR": "https://www.sensori.co.in/assets/product-midnight-noir.png",
+};
+
 const MIX_NUTS_PRICE = 150;
 
 const SECURITY_HEADERS = {
@@ -474,6 +480,11 @@ async function handleCreateOrder(request, env, origin) {
       sku: `BN_${skuSlug}`,
       variant_id: `VAR_${skuSlug}_${idx + 1}`,
       name: `${item.boxLabel} — ${item.flavour}${hasMixNuts ? " + Mix Nuts" : ""}`,
+      description: "100% gluten-free pure chocolate & fresh berries · Made on demand in Mumbai",
+      image_url:
+        FLAVOUR_IMAGES[item.flavour] ||
+        "https://www.sensori.co.in/assets/product-berre-donut-six.png",
+      product_url: "https://www.sensori.co.in/#add-to-cart-section",
       price: unitPrice * 100,
       offer_price: unitPrice * 100,
       quantity: qty,
@@ -529,12 +540,14 @@ async function handleCreateOrder(request, env, origin) {
         amount: amountPaise,
         currency: "INR",
         receipt: serverInvoiceId,
-        // Passing line_items_total & line_items activates Razorpay Magic Checkout
-        line_items_total: amountPaise,
-        line_items: lineItems,
         notes: {
           brand: "BERRÉ NOIR by Sensori",
-          checkout: "magic",
+          checkout: "standard",
+          customer_name: cleanName.slice(0, 100),
+          phone: cleanPhone.slice(0, 25),
+          email: (cleanEmail || "").slice(0, 100),
+          address: cleanAddress.slice(0, 220),
+          pincode: cleanPin,
           items: itemsSummary.slice(0, 240),
         },
       }),
@@ -767,31 +780,33 @@ async function syncCustomerFromRazorpayOrder(env, razorpayOrderId, basicAuth) {
 
 // Magic Checkout: Shipping Info API (public, no auth required per Razorpay docs)
 async function handleShippingInfo(request) {
-  if (!isJsonContentType(request)) {
-    return jsonResponse({ error: "Content-Type must be application/json" }, 415);
-  }
   const raw = await readBoundedText(request, MAX_WEBHOOK_BODY_BYTES);
   if (!raw.ok) {
     return jsonResponse({ error: raw.error }, 413);
   }
   let body;
   try {
-    body = JSON.parse(raw.text);
+    body = JSON.parse(raw.text || "{}");
   } catch {
     return jsonResponse({ error: "Invalid JSON payload" }, 400);
   }
 
   const inputAddresses = Array.isArray(body?.addresses) ? body.addresses : [];
   const addresses = inputAddresses.slice(0, 20).map((addr, idx) => {
-    const id = typeof addr?.id === "string" || typeof addr?.id === "number" ? String(addr.id) : String(idx);
-    const zipcode = typeof addr?.zipcode === "string" ? addr.zipcode.trim() : "";
-    const country = typeof addr?.country === "string" ? addr.country.trim().toUpperCase() : "IN";
-    const serviceable = country === "IN" && isValidMumbaiPincode(zipcode);
+    const id =
+      typeof addr?.id === "string" || typeof addr?.id === "number" ? String(addr.id) : String(idx);
+    const zipcode = String(addr?.zipcode ?? "").trim();
+    const stateCode = typeof addr?.state_code === "string" ? addr.state_code.trim() : undefined;
+    const rawCountry = typeof addr?.country === "string" ? addr.country.trim().toUpperCase() : "IN";
+    const country = rawCountry || "IN";
+    const isIndia = country === "IN" || country === "IND";
+    const serviceable = isIndia && isValidMumbaiPincode(zipcode);
 
     return {
       id,
       zipcode,
-      country,
+      ...(stateCode ? { state_code: stateCode } : {}),
+      country: isIndia ? "IN" : country,
       shipping_methods: [
         {
           id: "mumbai-2day",
@@ -807,6 +822,18 @@ async function handleShippingInfo(request) {
       ],
     };
   });
+
+  console.info(
+    JSON.stringify({
+      event: "magic_shipping_info",
+      count: addresses.length,
+      checks: addresses.map((a) => ({
+        zipcode: a.zipcode,
+        country: a.country,
+        serviceable: a.shipping_methods[0].serviceable,
+      })),
+    }),
+  );
 
   return jsonResponse({ addresses }, 200);
 }
