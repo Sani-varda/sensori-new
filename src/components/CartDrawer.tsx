@@ -1,6 +1,11 @@
 "use client";
 
 import * as React from "react";
+import {
+  trackInitiateCheckout,
+  trackPurchase,
+  trackWhatsAppOrder,
+} from "@/lib/analytics";
 
 export type CartDrawerItem = {
   id: string;
@@ -117,6 +122,15 @@ export function CartDrawer({
     setPaymentError(null);
     setPaying(true);
 
+    const analyticsItems = items.map((it) => ({
+      id: it.id,
+      name: `${it.boxLabel} — ${it.flavour}${it.nuts.length ? ` + ${it.nuts.join(", ")}` : ""}`,
+      variant: it.flavour,
+      price: it.unitPrice,
+      quantity: it.qty,
+    }));
+    trackInitiateCheckout(analyticsItems, subtotal);
+
     try {
       const res = await fetch("/api/razorpay/create-order", {
         method: "POST",
@@ -201,9 +215,11 @@ export function CartDrawer({
             if (!verifyRes.ok || !verifyData.verified) {
               throw new Error(verifyData.error || "Payment verification failed.");
             }
-            if (typeof verifyData.invoiceId === "string" && verifyData.invoiceId) {
-              setInvoiceId(verifyData.invoiceId);
-            }
+            const verifiedInvoice =
+              typeof verifyData.invoiceId === "string" && verifyData.invoiceId
+                ? verifyData.invoiceId
+                : activeInvoice;
+            setInvoiceId(verifiedInvoice);
             if (verifyData.customer) {
               if (verifyData.customer.name) setName(verifyData.customer.name);
               if (verifyData.customer.phone) setPhone(verifyData.customer.phone);
@@ -211,6 +227,7 @@ export function CartDrawer({
               if (verifyData.customer.address) setAddress(verifyData.customer.address);
               if (verifyData.customer.pincode) setPincode(verifyData.customer.pincode);
             }
+            trackPurchase(verifiedInvoice, analyticsItems, subtotal, verifyData.paymentId);
             setPaymentId(verifyData.paymentId);
             setOrderSent(true);
           } catch (err) {
@@ -681,6 +698,17 @@ export function CartDrawer({
                       e.preventDefault();
                       return;
                     }
+                    trackWhatsAppOrder(
+                      invoiceId,
+                      items.map((it) => ({
+                        id: it.id,
+                        name: `${it.boxLabel} — ${it.flavour}`,
+                        variant: it.flavour,
+                        price: it.unitPrice,
+                        quantity: it.qty,
+                      })),
+                      subtotal,
+                    );
                     setOrderSent(true);
                   }}
                   style={{

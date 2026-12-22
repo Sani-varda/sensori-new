@@ -3,6 +3,7 @@
 import * as React from "react";
 import SlitTypeFaq, { type FaqItem } from "@/components/ui/slit-type-faq";
 import CartDrawer, { type CartDrawerItem } from "@/components/CartDrawer";
+import { trackAddToCart } from "@/lib/analytics";
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -210,10 +211,11 @@ export function HandShowcaseSection() {
   const handleAddToCart = () => {
     const nutLabels = CART_NUTS.filter((n) => selectedNutIds.includes(n.id)).map((n) => n.label);
 
+    const newItemId = `${activeBox.id}-${activeFlavour.title}-${Date.now()}`;
     setCartItems((prev) => [
       ...prev,
       {
-        id: `${activeBox.id}-${activeFlavour.title}-${Date.now()}`,
+        id: newItemId,
         boxLabel: activeBox.label,
         flavour: activeFlavour.title,
         nuts: nutLabels,
@@ -221,6 +223,13 @@ export function HandShowcaseSection() {
         qty,
       },
     ]);
+    trackAddToCart({
+      id: `${activeBox.id}-${activeFlavour.title}`,
+      name: `${activeBox.label} — ${activeFlavour.title}${nutLabels.length ? ` + ${nutLabels.join(", ")}` : ""}`,
+      variant: activeFlavour.title,
+      price: unitPrice,
+      quantity: qty,
+    });
     setJustAdded(true);
     setIsCartOpen(true);
     window.setTimeout(() => setJustAdded(false), 1600);
