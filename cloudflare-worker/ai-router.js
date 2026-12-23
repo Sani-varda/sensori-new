@@ -49,7 +49,7 @@ const PROD_ORIGINS = new Set([
 ]);
 
 const BOX_PRICES = {
-  "Box of 4": 399,
+  "Box of 4": 499,
   "Box of 6": 799,
   "Box of 12": 1399,
   "Box of 18": 1999,
