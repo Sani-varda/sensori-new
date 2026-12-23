@@ -14,6 +14,13 @@ export type CartDrawerItem = {
   nuts: string[];
   unitPrice: number;
   qty: number;
+  image?: string;
+};
+
+const FLAVOUR_THUMB: Record<string, string> = {
+  "THE BERRÉ DONUT": "/assets/product-berre-donut-six.png",
+  "THE ORIGINAL BERRÉ": "/assets/product-original-berre.png",
+  "MIDNIGHT NOIR": "/assets/product-midnight-noir.png",
 };
 
 type CartDrawerProps = {
@@ -373,135 +380,181 @@ export function CartDrawer({
 
   if (!open) return null;
 
+  const freeDeliveryThreshold = 799;
+  const remainingForPerk = Math.max(0, freeDeliveryThreshold - subtotal);
+  const progressPct = Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100));
+
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[3px]"
+      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[3px]"
       role="dialog"
       aria-modal="true"
-      aria-label="Your Order Cart and WhatsApp Checkout"
+      aria-label="Your Order Cart and Checkout"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <aside className="relative flex h-full w-full max-w-[500px] flex-col bg-white text-[#121010] shadow-2xl">
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-[#121010]/12 px-6 py-4">
-          <div>
-            <p
-              style={{ color: HERO_RED }}
-              className="m-0 text-[10px] font-bold tracking-[0.2em] uppercase"
+      <aside className="relative flex h-full w-full max-w-[460px] flex-col bg-white text-[#231915] shadow-2xl">
+        {/* Editorial Header (CART (n) + Close) */}
+        <div className="flex items-start justify-between px-6 pt-5 pb-3">
+          <div className="flex items-start gap-1">
+            <h3
+              style={{ fontFamily: "var(--font-display)" }}
+              className="m-0 text-[2.15rem] leading-none font-normal tracking-[-0.03em] text-[#231915]"
             >
-              BERRÉ NOIR by Sensori
-            </p>
-            <h3 className="m-0 text-lg font-bold tracking-[-0.02em]">
-              Order Bag ({totalCount})
+              CART
             </h3>
+            <span className="mt-0.5 text-xs font-medium text-[#231915]/75">
+              ({totalCount})
+            </span>
           </div>
           <button
             type="button"
             aria-label="Close cart drawer"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center border border-[#121010]/20 text-lg leading-none text-[#121010] transition-colors hover:bg-[#121010] hover:text-white"
+            className="cursor-pointer border-0 bg-transparent px-1 py-1 text-xs font-medium text-[#231915]/80 transition-colors hover:text-[#8f0812]"
           >
-            ×
+            Close
           </button>
         </div>
 
+        {/* Free Delivery Progress Bar */}
+        {items.length > 0 && (
+          <div className="px-6 pb-4">
+            <p className="m-0 mb-2 text-center text-xs text-[#231915]/85">
+              {remainingForPerk === 0
+                ? "Free Mumbai 2-day fresh dispatch unlocked!"
+                : `You are only ₹${remainingForPerk.toLocaleString("en-IN")} away from free Mumbai delivery!`}
+            </p>
+            <div className="h-[5px] w-full overflow-hidden rounded-full bg-[#e8e6e3]">
+              <div
+                className="h-full rounded-full bg-[#231915] transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+        )}
+
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="flex-1 overflow-y-auto px-6 pb-6">
           {items.length === 0 ? (
-            <div className="py-16 text-center text-sm text-[#121010]/60">
-              Your order bag is empty. Select a box and flavour to begin.
+            <div className="py-20 text-center text-sm text-[#231915]/55">
+              Your cart is empty. Select a box and flavour to begin.
             </div>
           ) : (
-            <div className="flex flex-col gap-6">
-              {/* 1. Cart Items */}
-              <div>
-                <span className="mb-2.5 block text-[11px] font-bold tracking-[0.16em] uppercase text-[#121010]/55">
-                  1 · Selected Creations
-                </span>
-                <ul className="m-0 divide-y divide-[#121010]/10 border-y border-[#121010]/10 p-0 list-none">
-                  {items.map((item) => (
+            <div className="flex flex-col gap-5">
+              {/* 1. Cart Product Cards (Reference Style) */}
+              <ul className="m-0 flex flex-col gap-3 p-0 list-none">
+                {items.map((item) => {
+                  const thumb = item.image || FLAVOUR_THUMB[item.flavour] || "/assets/product-berre-donut-six.png";
+                  return (
                     <li
                       key={item.id}
-                      className="flex items-start justify-between gap-3 py-3 text-xs"
+                      className="flex items-stretch gap-3.5 bg-[#f4f3f1] p-3"
                     >
-                      <div>
-                        <div className="font-bold text-[#121010]">{item.boxLabel}</div>
-                        <div className="mt-0.5 text-[#121010]/70">
-                          {item.flavour}
-                          {item.nuts.length ? ` · + ${item.nuts.join(", ")}` : ""}
-                        </div>
-                        <div className="mt-2 inline-flex items-center border border-[#121010]/20">
-                          <button
-                            type="button"
-                            aria-label="Decrease item quantity"
-                            disabled={paying || Boolean(paymentId)}
-                            onClick={() => onUpdateQty(item.id, -1)}
-                            className="px-2 py-0.5 font-semibold hover:bg-[#121010]/5 disabled:opacity-40"
-                          >
-                            −
-                          </button>
-                          <span className="px-2.5 py-0.5 font-semibold">{item.qty}</span>
-                          <button
-                            type="button"
-                            aria-label="Increase item quantity"
-                            disabled={paying || Boolean(paymentId)}
-                            onClick={() => onUpdateQty(item.id, 1)}
-                            className="px-2 py-0.5 font-semibold hover:bg-[#121010]/5 disabled:opacity-40"
-                          >
-                            +
-                          </button>
-                        </div>
+                      <div
+                        style={{
+                          background:
+                            "radial-gradient(circle at 50% 42%, #c4111e 0%, #8f0812 58%, #450208 100%)",
+                        }}
+                        className="flex h-[96px] w-[96px] shrink-0 items-center justify-center overflow-hidden p-2"
+                      >
+                        <img
+                          src={thumb}
+                          alt={`${item.flavour} ${item.boxLabel}`}
+                          className="h-full w-full object-contain drop-shadow-md"
+                        />
                       </div>
 
-                      <div className="flex flex-col items-end gap-2">
-                        <span className="text-sm font-bold text-[#121010]">
-                          ₹{(item.unitPrice * item.qty).toLocaleString("en-IN")}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onRemoveItem(item.id)}
-                          className="text-[11px] font-medium text-[#121010]/50 underline underline-offset-2 hover:text-[#8f0812]"
-                        >
-                          Remove
-                        </button>
+                      <div className="flex min-w-0 flex-1 flex-col justify-between">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="truncate text-[13px] font-medium leading-snug text-[#231915]">
+                              {item.flavour}
+                            </div>
+                            <div className="mt-0.5 text-[11px] text-[#231915]/60">
+                              {item.boxLabel} · Bite-Size Donut
+                              {item.nuts.length ? ` · + ${item.nuts.join(", ")}` : ""}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onRemoveItem(item.id)}
+                            className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[11px] text-[#231915]/45 transition-colors hover:text-[#8f0812]"
+                          >
+                            Remove
+                          </button>
+                        </div>
+
+                        <div className="mt-3 flex items-end justify-between gap-2">
+                          <span
+                            style={{ color: HERO_RED }}
+                            className="text-xs font-semibold"
+                          >
+                            ₹{(item.unitPrice * item.qty).toLocaleString("en-IN")}
+                          </span>
+
+                          <div className="inline-flex items-center gap-2 border border-[#231915]/20 bg-white px-2 py-1 text-[11px] text-[#231915]">
+                            <span className="text-[#231915]/65">Qty</span>
+                            <button
+                              type="button"
+                              aria-label="Decrease item quantity"
+                              disabled={paying || Boolean(paymentId)}
+                              onClick={() => onUpdateQty(item.id, -1)}
+                              className="cursor-pointer border-0 bg-transparent px-0.5 font-semibold text-[#231915] hover:text-[#8f0812] disabled:opacity-40"
+                            >
+                              −
+                            </button>
+                            <span className="min-w-[14px] text-center font-semibold">
+                              {item.qty}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Increase item quantity"
+                              disabled={paying || Boolean(paymentId)}
+                              onClick={() => onUpdateQty(item.id, 1)}
+                              className="cursor-pointer border-0 bg-transparent px-0.5 font-semibold text-[#231915] hover:text-[#8f0812] disabled:opacity-40"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     </li>
-                  ))}
-                </ul>
-              </div>
+                  );
+                })}
+              </ul>
 
-              {/* 2. Delivery Address & Mumbai Pincode Verification */}
-              <div>
-                <span className="mb-2.5 block text-[11px] font-bold tracking-[0.16em] uppercase text-[#121010]/55">
-                  2 · Mumbai Delivery Address &amp; Pincode Verification
+              {/* 2. Mumbai Delivery Details */}
+              <div className="border-t border-[#231915]/12 pt-4">
+                <span className="mb-2.5 block text-[11px] font-semibold tracking-[0.14em] uppercase text-[#231915]">
+                  Delivery Details · Mumbai Only
                 </span>
 
-                <div className="grid grid-cols-1 gap-2.5">
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <input
                       type="text"
                       placeholder="Full Name *"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                      className="w-full border border-[#231915]/20 bg-white px-3 py-2 text-xs text-[#231915] outline-none placeholder:text-[#231915]/40 focus:border-[#231915]"
                     />
                     <input
                       type="tel"
                       placeholder="WhatsApp / Phone *"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                      className="w-full border border-[#231915]/20 bg-white px-3 py-2 text-xs text-[#231915] outline-none placeholder:text-[#231915]/40 focus:border-[#231915]"
                     />
                   </div>
 
                   <input
                     type="email"
-                    placeholder="Email (optional, for payment receipt)"
+                    placeholder="Email (optional, for receipt)"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                    className="w-full border border-[#231915]/20 bg-white px-3 py-2 text-xs text-[#231915] outline-none placeholder:text-[#231915]/40 focus:border-[#231915]"
                   />
 
                   <textarea
@@ -509,7 +562,7 @@ export function CartDrawer({
                     placeholder="Flat / Building / Street / Landmark *"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    className="w-full resize-none border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                    className="w-full resize-none border border-[#231915]/20 bg-white px-3 py-2 text-xs text-[#231915] outline-none placeholder:text-[#231915]/40 focus:border-[#231915]"
                   />
 
                   <div>
@@ -518,15 +571,15 @@ export function CartDrawer({
                         type="text"
                         inputMode="numeric"
                         maxLength={6}
-                        placeholder="Mumbai Pincode (e.g. 400001) *"
+                        placeholder="Mumbai Pincode (400001–400107) *"
                         value={pincode}
                         onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                        className="w-full border border-[#121010]/20 px-3 py-2 text-xs text-[#121010] outline-none focus:border-[#8f0812]"
+                        className="w-full border border-[#231915]/20 bg-white px-3 py-2 text-xs text-[#231915] outline-none placeholder:text-[#231915]/40 focus:border-[#231915]"
                       />
                       <span
-                        className={`shrink-0 border px-2.5 py-2 text-[11px] font-semibold uppercase ${
+                        className={`shrink-0 border px-2.5 py-2 text-[10px] font-semibold uppercase tracking-[0.06em] ${
                           !pinHas6Digits
-                            ? "border-[#121010]/15 text-[#121010]/50"
+                            ? "border-[#231915]/15 text-[#231915]/45"
                             : pinValid
                               ? "border-emerald-700/30 bg-emerald-50 text-emerald-800"
                               : "border-[#8f0812]/30 bg-[#8f0812]/5 text-[#8f0812]"
@@ -535,112 +588,77 @@ export function CartDrawer({
                         {!pinHas6Digits ? "6 Digits" : pinValid ? "Mumbai ✓" : "Invalid"}
                       </span>
                     </div>
-
                     {pinHas6Digits && !pinValid && (
-                      <p style={{ color: HERO_RED }} className="mt-1.5 mb-0 text-[11px] font-medium">
-                        Sorry — we currently deliver only within Mumbai (pincodes 400001–400107).
+                      <p style={{ color: HERO_RED }} className="mt-1 mb-0 text-[11px] font-medium">
+                        Currently delivering only within Mumbai (pincodes 400001–400107).
                       </p>
                     )}
                     {pinValid && (
-                      <p className="mt-1.5 mb-0 text-[11px] font-medium text-emerald-800">
-                        ✓ Pincode {pinTrimmed} verified for Mumbai 2-day on-demand delivery.
+                      <p className="mt-1 mb-0 text-[11px] font-medium text-emerald-800">
+                        ✓ Pincode {pinTrimmed} verified for 2-day fresh Mumbai dispatch.
                       </p>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* 3. Invoice, Order Confirmation & Delivery Status */}
-              <div className="border border-[#121010]/15 bg-[#faf9f8] p-4">
-                <div className="flex items-center justify-between border-b border-[#121010]/10 pb-2.5">
-                  <div>
-                    <span className="block text-[10px] font-bold tracking-[0.16em] uppercase text-[#121010]/55">
-                      Order Invoice
-                    </span>
-                    <span className="text-xs font-bold text-[#121010]">{invoiceId}</span>
-                  </div>
-                  <span
-                    style={{ color: paymentId ? "#15803d" : HERO_RED }}
-                    className="border border-[#8f0812]/25 bg-white px-2.5 py-1 text-[10px] font-bold tracking-[0.12em] uppercase"
-                  >
-                    {paymentId
-                      ? `Paid · ${paymentId}`
-                      : orderSent
-                        ? "Confirmed via WhatsApp"
-                        : "Ready to Confirm"}
+              {/* 3. ORDER SUMMARY (Editorial Hairlines) */}
+              <div>
+                <div className="flex items-center justify-between pb-2">
+                  <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#231915]">
+                    Order Summary
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#231915]/55">
+                    {invoiceId}
                   </span>
                 </div>
 
-                <div className="mt-3 space-y-1.5 text-xs">
-                  <div className="flex justify-between text-[#121010]/75">
-                    <span>Items ({totalCount})</span>
+                <div className="border-t border-[#231915]/25 py-2.5 text-xs">
+                  <div className="flex items-center justify-between text-[#231915]/85">
+                    <span>
+                      Subtotal ({totalCount} {totalCount === 1 ? "Item" : "Items"})
+                    </span>
                     <span>₹{subtotal.toLocaleString("en-IN")}</span>
                   </div>
-                  <div className="flex justify-between text-[#121010]/75">
+                  <div className="mt-1.5 flex items-center justify-between text-[#231915]/65">
                     <span>Mumbai Delivery (2 Days)</span>
-                    <span>Included</span>
-                  </div>
-                  <div className="flex justify-between border-t border-[#121010]/10 pt-2 text-sm font-bold text-[#121010]">
-                    <span>Total Payable</span>
-                    <span style={{ color: HERO_RED }}>₹{subtotal.toLocaleString("en-IN")}</span>
+                    <span>Free</span>
                   </div>
                 </div>
 
-                {/* Delivery Status Pipeline */}
-                <div className="mt-4 border-t border-[#121010]/10 pt-3">
-                  <span className="mb-2 block text-[10px] font-bold tracking-[0.16em] uppercase text-[#121010]/55">
-                    Delivery Status Timeline
-                  </span>
-                  <div className="grid grid-cols-3 gap-2 text-[10px]">
-                    <div className="border-t-2 border-[#8f0812] pt-1.5 font-semibold text-[#121010]">
-                      {paymentId ? "1. Paid Online ✓" : "1. Order / Pay"}
-                    </div>
-                    <div className="border-t-2 border-[#121010]/15 pt-1.5 text-[#121010]/65">
-                      2. Crafted Fresh
-                    </div>
-                    <div className="border-t-2 border-[#121010]/15 pt-1.5 text-[#121010]/65">
-                      3. Delivered (2 Days)
-                    </div>
-                  </div>
+                <div className="flex items-center justify-between border-t border-[#231915]/15 pt-2.5 text-sm font-medium text-[#231915]">
+                  <span>Cart Total</span>
+                  <span>₹{subtotal.toLocaleString("en-IN")}</span>
                 </div>
+
+                {(paymentId || orderSent) && (
+                  <div className="mt-2.5 flex items-center justify-between border-t border-[#231915]/10 pt-2 text-[10px] font-semibold uppercase tracking-[0.1em]">
+                    <span style={{ color: paymentId ? "#15803d" : HERO_RED }}>
+                      {paymentId
+                        ? `Paid Online · ${paymentId}`
+                        : "Confirmed via WhatsApp"}
+                    </span>
+                    <span className="text-[#231915]/55">2. Crafted Fresh · 3. 2-Day Dispatch</span>
+                  </div>
+                )}
               </div>
 
-              {/* 4. Online Payment — Official Razorpay Magic Checkout Theme */}
-              <div className="overflow-hidden rounded-md border border-[#3395FF]/35 bg-white shadow-sm">
-                <div className="flex items-center justify-between border-b border-[#3395FF]/20 bg-[#F0F7FF] px-4 py-2.5">
-                  <div className="flex items-center gap-1.5" style={{ color: RAZORPAY_NAVY }}>
-                    <RazorpayMark className="h-4 w-4 text-[#3395FF]" />
-                    <span className="text-xs font-extrabold tracking-[-0.01em]">
-                      Razorpay
-                    </span>
-                    <span className="rounded bg-[#3395FF]/15 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.06em] uppercase text-[#0B5CC4]">
-                      Checkout
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#072654]/75">
-                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-3 w-3 text-[#15803d]">
-                      <path
-                        d="M4.5 7V5a3.5 3.5 0 1 1 7 0v2M3.5 7h9v6.5h-9V7z"
-                        stroke="currentColor"
-                        strokeWidth="1.4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    Secured
-                  </span>
-                </div>
-
-                <div className="p-4">
-                  <div className="mb-3 flex flex-wrap items-center gap-1.5">
-                    {["UPI", "Cards", "Netbanking", "Wallets"].map((method) => (
-                      <span
-                        key={method}
-                        className="rounded border border-[#072654]/12 bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-semibold text-[#072654]/80"
-                      >
-                        {method}
+              {/* 4. Checkout CTA — Official Razorpay Theme */}
+              <div className="flex flex-col gap-2.5">
+                <div className="overflow-hidden border border-[#3395FF]/35 bg-white">
+                  <div className="flex items-center justify-between border-b border-[#3395FF]/20 bg-[#F0F7FF] px-3.5 py-2">
+                    <div className="flex items-center gap-1.5" style={{ color: RAZORPAY_NAVY }}>
+                      <RazorpayMark className="h-3.5 w-3.5 text-[#3395FF]" />
+                      <span className="text-[11px] font-extrabold tracking-[-0.01em]">
+                        Razorpay
                       </span>
-                    ))}
+                      <span className="rounded bg-[#3395FF]/15 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.06em] uppercase text-[#0B5CC4]">
+                        Secured
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-medium text-[#072654]/70">
+                      UPI · Cards · Netbanking
+                    </span>
                   </div>
 
                   <button
@@ -651,44 +669,38 @@ export function CartDrawer({
                       backgroundColor: paymentId
                         ? "#15803d"
                         : formReady
-                          ? RAZORPAY_BLUE
-                          : "rgba(7,38,84,0.22)",
+                          ? "#231915"
+                          : "rgba(35,25,21,0.28)",
                     }}
-                    className={`flex w-full items-center justify-center gap-2 rounded px-4 py-3 text-xs font-bold tracking-[0.04em] text-white shadow-sm transition-colors ${
+                    className={`flex w-full items-center justify-center gap-2 px-4 py-3.5 text-xs font-semibold tracking-[0.04em] text-white transition-opacity ${
                       formReady && !paying && !paymentId
-                        ? "cursor-pointer hover:bg-[#1D7BE5]"
+                        ? "cursor-pointer hover:opacity-92"
                         : "cursor-not-allowed"
                     }`}
                   >
-                    {!paymentId && <RazorpayMark className="h-4 w-4 text-white" />}
+                    {!paymentId && <RazorpayMark className="h-3.5 w-3.5 text-[#3395FF]" />}
                     <span>
                       {paymentId
                         ? `Payment Confirmed (${paymentId}) ✓`
                         : paying
                           ? "Opening Razorpay..."
                           : formReady
-                            ? `Pay ₹${subtotal.toLocaleString("en-IN")} via Razorpay`
-                            : "Enter Address & Mumbai Pincode to Pay"}
+                            ? `Checkout · ₹${subtotal.toLocaleString("en-IN")}`
+                            : "Enter Address & Mumbai Pincode"}
                     </span>
                   </button>
-
-                  <p className="mt-2.5 mb-0 text-center text-[10px] font-medium text-[#072654]/60">
-                    256-bit SSL encrypted · Secured by Razorpay Standard Checkout
-                  </p>
-
-                  {paymentError && (
-                    <p style={{ color: HERO_RED }} className="mt-2 mb-0 text-center text-[11px] font-medium">
-                      {paymentError}
-                    </p>
-                  )}
                 </div>
-              </div>
 
-              {/* 5. WhatsApp Order Confirmation CTA (No QR Code) */}
-              <div className="flex flex-col gap-2.5 border border-[#121010]/12 p-4">
-                <p className="m-0 text-xs leading-relaxed text-[#121010]/75">
-                  All order items, invoice <strong>{invoiceId}</strong>, and your verified Mumbai address will be sent directly to our WhatsApp atelier.
+                {paymentError && (
+                  <p style={{ color: HERO_RED }} className="m-0 text-center text-[11px] font-medium">
+                    {paymentError}
+                  </p>
+                )}
+
+                <p className="m-0 text-center text-[10px] text-[#231915]/55">
+                  Delivery included across Mumbai · 256-bit SSL via Razorpay
                 </p>
+
                 <a
                   href={formReady ? whatsAppHref : undefined}
                   target="_blank"
@@ -711,25 +723,22 @@ export function CartDrawer({
                     );
                     setOrderSent(true);
                   }}
-                  style={{
-                    backgroundColor: formReady ? HERO_RED : "rgba(18,16,16,0.22)",
-                  }}
-                  className={`inline-flex w-full items-center justify-center px-4 py-3 text-center text-xs font-bold tracking-[0.1em] uppercase text-white transition-opacity ${
-                    formReady ? "cursor-pointer hover:opacity-90" : "cursor-not-allowed"
+                  className={`inline-flex w-full items-center justify-center border border-[#231915]/25 bg-white px-4 py-2.5 text-center text-xs font-semibold tracking-[0.06em] uppercase text-[#231915] transition-colors ${
+                    formReady
+                      ? "cursor-pointer hover:border-[#8f0812] hover:bg-[#8f0812] hover:text-white"
+                      : "cursor-not-allowed opacity-45"
                   }`}
                 >
                   {orderSent
                     ? "Order Sent on WhatsApp ✓"
-                    : formReady
-                      ? "Send Order on WhatsApp →"
-                      : "Enter Address & Mumbai Pincode"}
+                    : "Send Order on WhatsApp →"}
                 </a>
 
                 {(paymentId || orderSent) && (
                   <button
                     type="button"
                     onClick={handlePrintInvoice}
-                    className="w-full border border-[#121010]/25 bg-white px-4 py-2.5 text-xs font-semibold tracking-[0.08em] uppercase text-[#121010] transition-colors hover:bg-[#121010] hover:text-white"
+                    className="w-full cursor-pointer border border-[#231915]/20 bg-[#f4f3f1] px-4 py-2.5 text-xs font-semibold tracking-[0.06em] uppercase text-[#231915] transition-colors hover:bg-[#231915] hover:text-white"
                   >
                     Download / Print Invoice ({invoiceId})
                   </button>

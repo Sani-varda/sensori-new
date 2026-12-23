@@ -49,12 +49,12 @@ const PRODUCT_SHOWCASE = [
   {
     name: "THE BERRÉ DONUT",
     flavourTitle: "THE BERRÉ DONUT",
-    meta: "Mid Cocoa · Box of 6",
+    meta: "Bite-Size Donut · Box of 6",
     price: 799,
     image: "/assets/product-berre-donut-six.png",
     subtitle: "Signature Chocolate & Berry Creation",
     description:
-      "Crafted entirely from tempered chocolate and jewel-like berries — zero dough, zero maida, pure velvety snap and bright fruit tartness in every bite.",
+      "Bite-size donuts crafted entirely from tempered chocolate and jewel-like berries — zero dough, pure velvety snap and bright fruit tartness in every bite.",
     ingredients: [
       "Pure Cocoa Chocolate",
       "Strawberries",
@@ -62,12 +62,12 @@ const PRODUCT_SHOWCASE = [
       "Blueberries",
       "Cranberries",
     ],
-    notes: "Gluten-Free · 0g Maida · No Added Sugar · Small-Batch Crafted",
+    notes: "Bite-Size Donut · Gluten-Free · No Added Sugar · Small-Batch Crafted",
   },
   {
     name: "THE ORIGINAL BERRÉ",
     flavourTitle: "THE ORIGINAL BERRÉ",
-    meta: "Mid Cocoa · Box of 6",
+    meta: "Bite-Size Donut · Box of 6",
     price: 799,
     image: "/assets/product-original-berre.png",
     subtitle: "Milk, White Chocolate & Berry Swirl",
@@ -80,12 +80,12 @@ const PRODUCT_SHOWCASE = [
       "Raspberries",
       "Blueberries",
     ],
-    notes: "Gluten-Free · 0g Maida · No Added Sugar · Small-Batch Crafted",
+    notes: "Bite-Size Donut · Gluten-Free · No Added Sugar · Small-Batch Crafted",
   },
   {
     name: "MIDNIGHT NOIR",
     flavourTitle: "MIDNIGHT NOIR",
-    meta: "Mid Cocoa · Box of 6",
+    meta: "Bite-Size Donut · Box of 6",
     price: 799,
     image: "/assets/product-midnight-noir.png",
     subtitle: "100% Intense Dark Chocolate & Berries",
@@ -98,14 +98,14 @@ const PRODUCT_SHOWCASE = [
       "Blueberries",
       "Edible Gold Accent",
     ],
-    notes: "Gluten-Free · 0g Maida · No Added Sugar · Small-Batch Crafted",
+    notes: "Bite-Size Donut · Gluten-Free · No Added Sugar · Small-Batch Crafted",
   },
 ] as const;
 
 const CART_BOXES = [
-  { id: "box-6", label: "Box of 6", detail: "Mid Cocoa Donut", price: 799 },
-  { id: "box-12", label: "Box of 12", detail: "Mid Cocoa Donut", price: 1399 },
-  { id: "box-18", label: "Box of 18", detail: "Mid Cocoa Donut", price: 1999 },
+  { id: "box-6", label: "Box of 6", detail: "Bite-Size Donut", price: 799 },
+  { id: "box-12", label: "Box of 12", detail: "Bite-Size Donut", price: 1399 },
+  { id: "box-18", label: "Box of 18", detail: "Bite-Size Donut", price: 1999 },
 ] as const;
 
 const CART_NUTS = [{ id: "mix-nuts", label: "Mix Nuts", price: 150 }] as const;
@@ -135,7 +135,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "What makes BERRÉ NOIR different from a regular doughnut?",
     answer:
-      "There is no dough, no cake base, and zero maida. Each piece is shaped like a donut yet crafted entirely from pure chocolate and real berries — strawberries, raspberries, blueberries, and cranberries — making it 100% gluten-free.",
+      "There is no dough and no cake base. Each bite-size donut is crafted entirely from pure chocolate and real berries — strawberries, raspberries, blueberries, and cranberries — making it 100% gluten-free.",
     category: "Ingredients",
   },
   {
@@ -145,9 +145,9 @@ const FAQ_ITEMS: FaqItem[] = [
     category: "Ingredients",
   },
   {
-    question: "What is the difference between the Mid Cocoa Donut and the Big Donut?",
+    question: "What is the difference between the Mid Cocoa Bite-Size Donut and the Big Donut?",
     answer:
-      "Our Exclusive Launch (18th December) features the Mid Cocoa Donut in Boxes of 6 (₹799), 12 (₹1,399), and 18 (₹1,999) across all three signature flavours. The Big Donut range is coming soon.",
+      "Our Exclusive Launch (18th December) features the Mid Cocoa Bite-Size Donut in Boxes of 6 (₹799), 12 (₹1,399), and 18 (₹1,999) across all three signature flavours. The Big Donut range is coming soon.",
     category: "Launch",
   },
   {
@@ -176,9 +176,12 @@ export function HandShowcaseSection() {
   const [cartItems, setCartItems] = React.useState<CartDrawerItem[]>([]);
   const [justAdded, setJustAdded] = React.useState<boolean>(false);
   const [isCartOpen, setIsCartOpen] = React.useState<boolean>(false);
+  const [ingredientsOpen, setIngredientsOpen] = React.useState<boolean>(false);
   const [onLight, setOnLight] = React.useState<boolean>(false);
 
   const activeBox = CART_BOXES.find((b) => b.id === selectedBoxId) ?? CART_BOXES[0];
+  const activeProduct =
+    PRODUCT_SHOWCASE.find((p) => p.flavourTitle === selectedFlavour) ?? PRODUCT_SHOWCASE[0];
   const activeDonutImage =
     selectedFlavour === "THE ORIGINAL BERRÉ"
       ? "/assets/chocolate-berry-cream-donut.png"
@@ -221,6 +224,7 @@ export function HandShowcaseSection() {
         nuts: nutLabels,
         unitPrice,
         qty,
+        image: activeDonutImage,
       },
     ]);
     trackAddToCart({
@@ -613,8 +617,8 @@ export function HandShowcaseSection() {
             <span aria-hidden="true">MADE FOR YOUR MOST SPECIAL MOMENTS. &nbsp;·&nbsp; MADE FOR YOUR MOST SPECIAL MOMENTS. &nbsp;·&nbsp; </span>
           </div>
           <div className="sec2-horizontal-track sec2-horizontal-track-reverse mt-2">
-            <span>PURE CHOCOLATE · FRESH BERRIES · NO MAIDA · NO SUGAR · </span>
-            <span aria-hidden="true">PURE CHOCOLATE · FRESH BERRIES · NO MAIDA · NO SUGAR · </span>
+            <span>PURE CHOCOLATE · FRESH BERRIES · BITE-SIZE DONUTS · NO ADDED SUGAR · </span>
+            <span aria-hidden="true">PURE CHOCOLATE · FRESH BERRIES · BITE-SIZE DONUTS · NO ADDED SUGAR · </span>
           </div>
         </div>
       </section>
@@ -729,7 +733,7 @@ export function HandShowcaseSection() {
               {/* Top-left editorial copy */}
               <div className="max-w-[36ch]">
                 <p className="m-0 text-[11px] font-semibold tracking-[0.22em] uppercase text-white/70">
-                  Exclusive Launch · Mid Cocoa Donut
+                  Exclusive Launch · Bite-Size Donut
                 </p>
                 <h2
                   style={{ fontFamily: "var(--font-display)" }}
@@ -741,7 +745,7 @@ export function HandShowcaseSection() {
                   style={{ fontFamily: "var(--font-display)" }}
                   className="m-0 text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.45] text-white/88"
                 >
-                  Made in small batches with pure chocolate and fresh berries. No maida, no cake base, no compromise — delivered fresh across Mumbai within 2 days.
+                  Made in small batches with pure chocolate and fresh berries. Bite-size donuts crafted with no cake base and no compromise — delivered fresh across Mumbai within 2 days.
                 </p>
               </div>
 
@@ -767,7 +771,7 @@ export function HandShowcaseSection() {
                     <span className="text-sm font-medium text-white/80">g</span>
                   </div>
                   <span className="mt-1.5 block text-[11px] font-semibold tracking-[0.14em] uppercase text-white/75">
-                    Maida &amp; Sugar Added
+                    Added Sugar
                   </span>
                 </div>
 
@@ -948,6 +952,75 @@ export function HandShowcaseSection() {
                 </div>
               </div>
 
+              {/* Editorial Ingredients Dropdown (matches reference accordion) */}
+              <div className="border-t border-white/20">
+                <button
+                  type="button"
+                  aria-expanded={ingredientsOpen}
+                  aria-controls="cart-ingredients-panel"
+                  onClick={() => setIngredientsOpen((prev) => !prev)}
+                  className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-3.5 text-left text-white transition-opacity hover:opacity-85"
+                >
+                  <span
+                    style={{ fontFamily: "var(--font-display)" }}
+                    className="text-xl font-normal tracking-[-0.01em]"
+                  >
+                    Ingredients
+                  </span>
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    aria-hidden="true"
+                    className={`h-4 w-4 text-white/85 transition-transform duration-300 ${
+                      ingredientsOpen ? "rotate-180" : ""
+                    }`}
+                  >
+                    <path
+                      d="M5 7.5L10 12.5L15 7.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+
+                <div
+                  id="cart-ingredients-panel"
+                  role="region"
+                  aria-label={`${activeProduct.name} ingredients`}
+                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                    ingredientsOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="pb-4 text-xs leading-relaxed text-white/85">
+                      <p className="m-0 mb-2 text-[11px] font-semibold tracking-[0.12em] uppercase text-white/65">
+                        {activeProduct.name} · {activeProduct.subtitle}
+                      </p>
+                      <ul className="m-0 mb-2.5 flex list-none flex-wrap gap-1.5 p-0">
+                        {activeProduct.ingredients.map((ing) => (
+                          <li
+                            key={ing}
+                            className="border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white"
+                          >
+                            {ing}
+                          </li>
+                        ))}
+                        {selectedNutIds.length > 0 && (
+                          <li className="border border-white/40 bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-white">
+                            + Mix Nuts (Add-On)
+                          </li>
+                        )}
+                      </ul>
+                      <p className="m-0 text-[11px] text-white/70">
+                        {activeProduct.notes}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Dialed-Style Facts Table */}
               <div className="border-t border-white/15 pt-4">
                 <div
@@ -959,15 +1032,15 @@ export function HandShowcaseSection() {
                 <div className="divide-y divide-white/10 text-xs">
                   <div className="flex items-center justify-between py-2">
                     <span className="text-white/75">Exclusive Launch</span>
-                    <span className="text-white">Mid Cocoa Donut · 18th Dec</span>
+                    <span className="text-white">Bite-Size Donut · 18th Dec</span>
                   </div>
                   <div className="flex items-center justify-between py-2">
                     <span className="text-white/75">Big Donut</span>
                     <span className="text-white/90">Coming Soon</span>
                   </div>
                   <div className="flex items-center justify-between py-2">
-                    <span className="text-white/75">Base &amp; Flour</span>
-                    <span className="text-white">100% Pure Chocolate · 0g Maida</span>
+                    <span className="text-white/75">Format &amp; Base</span>
+                    <span className="text-white">Bite-Size Donut · 100% Pure Chocolate</span>
                   </div>
                   <div className="flex items-center justify-between py-2">
                     <span className="text-white/75">Mumbai Delivery</span>
@@ -1110,7 +1183,7 @@ export function HandShowcaseSection() {
             "FRESH BERRIES & PURE CHOCOLATE",
             "DELIVERED IN 2 DAYS",
             "MUMBAI EXCLUSIVE",
-            "0G MAIDA · GLUTEN-FREE",
+            "BITE-SIZE DONUTS · GLUTEN-FREE",
           ]}
           contact={{
             prompt: "Still have a question?",
