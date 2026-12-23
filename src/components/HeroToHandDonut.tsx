@@ -176,6 +176,7 @@ export function HandShowcaseSection() {
   const [cartItems, setCartItems] = React.useState<CartDrawerItem[]>([]);
   const [justAdded, setJustAdded] = React.useState<boolean>(false);
   const [isCartOpen, setIsCartOpen] = React.useState<boolean>(false);
+  const [nutritionOpen, setNutritionOpen] = React.useState<boolean>(true);
   const [ingredientsOpen, setIngredientsOpen] = React.useState<boolean>(false);
   const [onLight, setOnLight] = React.useState<boolean>(false);
 
@@ -900,60 +901,101 @@ export function HandShowcaseSection() {
               )}
             </div>
 
-            {/* Bottom Dark Translucent Panel (Three Signature Flavours + Nuts + Craft Facts) */}
+            {/* Bottom Dark Translucent Panel (Nutrition Facts + Ingredients + Flavours + Nuts + Craft Facts) */}
             <div className="border-t border-white/15 bg-[#380308]/85 p-6 text-white backdrop-blur-md sm:p-7">
-              {/* Three Signature Flavours */}
-              <div className="mb-5">
-                <span className="mb-2.5 block text-[11px] font-semibold tracking-[0.16em] uppercase text-white/65">
-                  Three Signature Flavours
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {SIGNATURE_COLLECTION.map((flav) => {
-                    const active = flav.title === selectedFlavour;
-                    return (
-                      <button
-                        key={flav.title}
-                        type="button"
-                        onClick={() => setSelectedFlavour(flav.title)}
-                        className={`border px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase transition-colors ${active
-                            ? "border-white bg-white text-[#121010]"
-                            : "border-white/25 bg-transparent text-white/85 hover:border-white/60"
-                          }`}
-                      >
-                        {flav.title}
-                      </button>
-                    );
-                  })}
+              {/* Nutrition Facts Accordion (Reference Style) */}
+              <div className="border-b border-white/20">
+                <button
+                  type="button"
+                  aria-expanded={nutritionOpen}
+                  aria-controls="cart-nutrition-panel"
+                  onClick={() => setNutritionOpen((prev) => !prev)}
+                  className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent pt-1 pb-3.5 text-left text-white transition-opacity hover:opacity-85"
+                >
+                  <span
+                    style={{ fontFamily: "var(--font-display)" }}
+                    className="text-2xl font-normal tracking-[-0.015em]"
+                  >
+                    Nutrition Facts
+                  </span>
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    aria-hidden="true"
+                    className={`h-4 w-4 text-white/85 transition-transform duration-300 ${
+                      nutritionOpen ? "rotate-180" : ""
+                    }`}
+                  >
+                    <path
+                      d="M5 7.5L10 12.5L15 7.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+
+                <div
+                  id="cart-nutrition-panel"
+                  role="region"
+                  aria-label="Nutrition Facts"
+                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                    nutritionOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="pb-4 text-xs">
+                      <div className="mb-2 flex items-center justify-between pb-1.5 text-[11px] text-white/80">
+                        <span>Serving Size: 1 Bite-Size Donut ({activeBox.label})</span>
+                        <span className="font-semibold text-white">%DV</span>
+                      </div>
+
+                      <div className="divide-y divide-white/10">
+                        {[
+                          { label: "Calories", val: "—", dv: "", indent: false, strong: true },
+                          { label: "Total Fat", val: "—", dv: "—", indent: false, strong: true },
+                          { label: "Saturated Fat", val: "—", dv: "—", indent: true, strong: false },
+                          { label: "Trans Fat", val: "0g", dv: "0%", indent: true, strong: false },
+                          { label: "Cholesterol", val: "—", dv: "—", indent: false, strong: true },
+                          { label: "Sodium", val: "—", dv: "—", indent: false, strong: true },
+                          { label: "Total Carbohydrate", val: "—", dv: "—", indent: false, strong: true },
+                          { label: "Includes Added Sugars", val: "0g", dv: "0%", indent: true, strong: false },
+                          { label: "Gluten", val: "0g", dv: "0%", indent: false, strong: true },
+                          { label: "Preservatives", val: "0g", dv: "0%", indent: false, strong: true },
+                          { label: "Protein", val: "—", dv: "", indent: false, strong: true },
+                        ].map((row) => (
+                          <div
+                            key={row.label}
+                            className="grid grid-cols-[1fr_auto_44px] items-center gap-3 py-1.5"
+                          >
+                            <span
+                              className={`${
+                                row.indent ? "pl-3 text-white/60" : "text-white/95"
+                              } ${row.strong ? "font-medium" : "font-normal"}`}
+                            >
+                              {row.label}
+                            </span>
+                            <span className="text-right font-medium text-white/90">
+                              {row.val}
+                            </span>
+                            <span className="text-right text-white/75">
+                              {row.dv}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <p className="mt-2.5 mb-0 text-[10px] text-white/55">
+                        Values marked — will be updated with certified lab testing per batch.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Optional Nuts Add-On */}
-              <div className="mb-5">
-                <span className="mb-2.5 block text-[11px] font-semibold tracking-[0.16em] uppercase text-white/65">
-                  Add Nuts (Optional)
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {CART_NUTS.map((nut) => {
-                    const active = selectedNutIds.includes(nut.id);
-                    return (
-                      <button
-                        key={nut.id}
-                        type="button"
-                        onClick={() => toggleNut(nut.id)}
-                        className={`border px-2.5 py-1 text-[11px] font-medium transition-colors ${active
-                            ? "border-white bg-white/20 text-white"
-                            : "border-white/20 bg-transparent text-white/75 hover:border-white/50"
-                          }`}
-                      >
-                        {nut.label} +₹{nut.price}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Editorial Ingredients Dropdown (matches reference accordion) */}
-              <div className="border-t border-white/20">
+              {/* Ingredients Accordion (Directly Below Nutrition Facts) */}
+              <div className="mb-5 border-b border-white/20">
                 <button
                   type="button"
                   aria-expanded={ingredientsOpen}
@@ -963,7 +1005,7 @@ export function HandShowcaseSection() {
                 >
                   <span
                     style={{ fontFamily: "var(--font-display)" }}
-                    className="text-xl font-normal tracking-[-0.01em]"
+                    className="text-2xl font-normal tracking-[-0.015em]"
                   >
                     Ingredients
                   </span>
@@ -1018,6 +1060,56 @@ export function HandShowcaseSection() {
                       </p>
                     </div>
                   </div>
+                </div>
+              </div>
+
+              {/* Three Signature Flavours */}
+              <div className="mb-5">
+                <span className="mb-2.5 block text-[11px] font-semibold tracking-[0.16em] uppercase text-white/65">
+                  Three Signature Flavours
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {SIGNATURE_COLLECTION.map((flav) => {
+                    const active = flav.title === selectedFlavour;
+                    return (
+                      <button
+                        key={flav.title}
+                        type="button"
+                        onClick={() => setSelectedFlavour(flav.title)}
+                        className={`border px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase transition-colors ${active
+                            ? "border-white bg-white text-[#121010]"
+                            : "border-white/25 bg-transparent text-white/85 hover:border-white/60"
+                          }`}
+                      >
+                        {flav.title}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Optional Nuts Add-On */}
+              <div className="mb-5">
+                <span className="mb-2.5 block text-[11px] font-semibold tracking-[0.16em] uppercase text-white/65">
+                  Add Nuts (Optional)
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {CART_NUTS.map((nut) => {
+                    const active = selectedNutIds.includes(nut.id);
+                    return (
+                      <button
+                        key={nut.id}
+                        type="button"
+                        onClick={() => toggleNut(nut.id)}
+                        className={`border px-2.5 py-1 text-[11px] font-medium transition-colors ${active
+                            ? "border-white bg-white/20 text-white"
+                            : "border-white/20 bg-transparent text-white/75 hover:border-white/50"
+                          }`}
+                      >
+                        {nut.label} +₹{nut.price}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
