@@ -103,6 +103,7 @@ const PRODUCT_SHOWCASE = [
 ] as const;
 
 const CART_BOXES = [
+  { id: "box-4", label: "Box of 4", detail: "Bite-Size Donut", price: 399 },
   { id: "box-6", label: "Box of 6", detail: "Bite-Size Donut", price: 799 },
   { id: "box-12", label: "Box of 12", detail: "Bite-Size Donut", price: 1399 },
   { id: "box-18", label: "Box of 18", detail: "Bite-Size Donut", price: 1999 },
@@ -147,7 +148,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "What is the difference between the Mid Cocoa Bite-Size Donut and the Big Donut?",
     answer:
-      "Our Exclusive Launch (18th December) features the Mid Cocoa Bite-Size Donut in Boxes of 6 (₹799), 12 (₹1,399), and 18 (₹1,999) across all three signature flavours. The Big Donut range is coming soon.",
+      "Our Exclusive Launch (18th December) features the Mid Cocoa Bite-Size Donut in Boxes of 4 (₹399), 6 (₹799), 12 (₹1,399), and 18 (₹1,999) across all three signature flavours. The Big Donut range is coming soon.",
     category: "Launch",
   },
   {

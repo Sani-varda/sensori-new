@@ -49,6 +49,7 @@ const PROD_ORIGINS = new Set([
 ]);
 
 const BOX_PRICES = {
+  "Box of 4": 399,
   "Box of 6": 799,
   "Box of 12": 1399,
   "Box of 18": 1999,
@@ -929,7 +930,7 @@ async function handleWebhook(request, env) {
       }
       if (env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET) {
         const auth = btoa(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`);
-        await syncCustomerFromRazorpayOrder(env, orderId, auth).catch(() => {});
+        await syncCustomerFromRazorpayOrder(env, orderId, auth).catch(() => { });
       }
     } catch {
       // Return 500 so Razorpay retries the webhook cleanly
